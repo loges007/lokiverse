@@ -1,0 +1,607 @@
+import { useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpRight,
+  Check,
+  Copy,
+  Menu,
+  Moon,
+  Sun,
+  X,
+} from 'lucide-react';
+import { CASE_STUDIES, PROFILE, type CaseStudy } from '../data/portfolio';
+import { getIndianTimelineState } from '../three/worldShaders';
+import { SANCTUARY_STOPS, type SanctuaryStop } from './SolsticeWorld3D';
+
+interface SanctuaryHUDProps {
+  activeStop: SanctuaryStop;
+  activeIndex: number;
+  hoveredStop: SanctuaryStop | null;
+  onGoToStop: (idx: number) => void;
+  onOpenStudy: (study: CaseStudy) => void;
+  onOpenProfileModal: (tab: 'experience' | 'contact') => void;
+}
+
+export function SanctuaryHUD({
+  activeStop,
+  activeIndex,
+  hoveredStop,
+  onGoToStop,
+  onOpenStudy,
+  onOpenProfileModal,
+}: SanctuaryHUDProps) {
+  const [copied, setCopied] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [skyState, setSkyState] = useState(() => getIndianTimelineState(new Date()));
+
+  useEffect(() => {
+    setSkyState(getIndianTimelineState(new Date()));
+    const id = window.setInterval(() => {
+      setSkyState(getIndianTimelineState(new Date()));
+    }, 15000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileMenuOpen]);
+
+  const activeStudy =
+    activeStop.type === 'project' && activeStop.studyIndex !== undefined
+      ? CASE_STUDIES[activeStop.studyIndex]
+      : null;
+
+  const totalStops = SANCTUARY_STOPS.length;
+  const ascentPercent = Math.round((activeIndex / Math.max(1, totalStops - 1)) * 100);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.location.href = `mailto:${PROFILE.email}`;
+    }
+  };
+
+  return (
+    <>
+      {/* Delicate Top Ascent Progress Hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 right-0 left-0 z-40 h-[2px] bg-[#f7f4ec]/15"
+      >
+        <div
+          className="h-full bg-[#ffd28a] transition-[width] duration-500 ease-out"
+          style={{ width: `${ascentPercent}%` }}
+        />
+      </div>
+
+      {/* Screen-reader stop & clipboard announcements */}
+      <span className="sr-only" aria-live="polite">
+        {`Stop ${activeStop.num} of ${String(totalStops - 1).padStart(2, '0')}: ${activeStop.label}, elevation ${activeStop.elevation}`}
+      </span>
+      <span role="status" aria-live="polite" className="sr-only">
+        {copied ? 'Email address copied to clipboard' : ''}
+      </span>
+
+      {/* Subtle atmospheric contrast scrims ensuring legibility across all 24-hour IST lighting */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-20 h-28 bg-gradient-to-b from-[#090d16]/68 via-[#090d16]/24 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-96 bg-gradient-to-t from-[#090d16]/92 via-[#090d16]/54 to-transparent md:h-80 md:from-[#090d16]/82 md:via-[#090d16]/44"
+      />
+
+      <div className="hud-ink-shadow pointer-events-none fixed inset-0 z-30 flex flex-col justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-9 lg:p-11">
+        {/* Asymmetric Editorial Top Bar: Clean Identity Text on Left, Frosted Interactive Pill on Right */}
+        <header className="relative">
+          <div className="flex items-center justify-between gap-2 sm:gap-4">
+            <div className="pointer-events-auto inline-flex min-w-0 items-center gap-2 sm:gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onGoToStop(0);
+                }}
+                className="inline-flex min-h-10 shrink-0 items-center text-sm font-bold tracking-[0.04em] text-[#faf7f0] transition-opacity hover:opacity-80"
+              >
+                Logeswar S
+              </button>
+              <div
+                aria-label={`Live Indian Standard Time: ${skyState.label}, ${skyState.phaseName}`}
+                className="tabular-figs hidden items-center gap-1.5 whitespace-nowrap text-xs font-medium tracking-[0.03em] text-[#e4e8f0]/85 md:inline-flex"
+              >
+                <span className="text-[#f8f5ee]/35" aria-hidden="true">
+                  ·
+                </span>
+                {skyState.isNightPrimary ? (
+                  <Moon className="h-3.5 w-3.5 shrink-0 text-[#ffd28a]" aria-hidden="true" />
+                ) : (
+                  <Sun className="h-3.5 w-3.5 shrink-0 text-[#ffd28a]" aria-hidden="true" />
+                )}
+                <span>
+                  {skyState.label} · {skyState.phaseName}
+                </span>
+              </div>
+            </div>
+
+            {/* Desktop Pill Nav */}
+            <nav
+              aria-label="Primary navigation"
+              className="pointer-events-auto hidden shrink-0 items-center gap-5 rounded-full border border-[#f8f5ee]/16 bg-[#090d16]/72 px-4 py-0.5 text-[13px] font-semibold tracking-[0.025em] text-[#f8f5ee] shadow-[0_8px_24px_rgba(4,7,14,0.38)] backdrop-blur-md [text-shadow:none] md:inline-flex"
+            >
+              <button
+                type="button"
+                onClick={() => onGoToStop(1)}
+                className="inline-flex min-h-9 items-center transition-colors hover:text-[#ffd28a]"
+              >
+                Work
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenProfileModal('experience')}
+                className="inline-flex min-h-9 items-center transition-colors hover:text-[#ffd28a]"
+              >
+                Story
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenProfileModal('contact')}
+                className="inline-flex min-h-9 items-center transition-colors hover:text-[#ffd28a]"
+              >
+                Contact
+              </button>
+              <a
+                href={PROFILE.resumeLocal}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-9 items-center gap-1 text-[#ffd28a] underline decoration-[#ffd28a]/55 underline-offset-4 transition-colors hover:text-[#f8f5ee] hover:decoration-[#f8f5ee]"
+              >
+                <span>Resume</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </nav>
+
+            {/* Mobile Single-Row Pill (Resume + Hamburger Menu) */}
+            <div className="pointer-events-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#f8f5ee]/16 bg-[#090d16]/76 p-0.5 pl-3 text-xs font-semibold tracking-[0.025em] text-[#f8f5ee] shadow-[0_8px_24px_rgba(4,7,14,0.38)] backdrop-blur-md [text-shadow:none] md:hidden">
+              <a
+                href={PROFILE.resumeLocal}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-9 items-center gap-1 pr-1.5 text-[#ffd28a] underline decoration-[#ffd28a]/55 underline-offset-4"
+              >
+                <span>Resume</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-nav-drawer"
+                aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#f8f5ee]/12 px-3 text-xs font-semibold text-[#f8f5ee] transition-colors hover:bg-[#f8f5ee]/20"
+              >
+                {mobileMenuOpen ? (
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>{mobileMenuOpen ? 'Close' : 'Menu'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Expandable Frosted Navigation Drawer */}
+          {mobileMenuOpen && (
+            <>
+              <div
+                aria-hidden="true"
+                onClick={() => setMobileMenuOpen(false)}
+                className="pointer-events-auto fixed inset-0 z-30 bg-[#050811]/45 backdrop-blur-[2px] md:hidden"
+              />
+              <nav
+                id="mobile-nav-drawer"
+                aria-label="Mobile navigation"
+                className="pointer-events-auto relative z-40 mt-2.5 rounded-2xl border border-[#f8f5ee]/16 bg-[#090d16]/92 p-4 text-[#f8f5ee] shadow-2xl backdrop-blur-xl md:hidden"
+              >
+                <div className="flex items-center justify-between border-b border-[#f8f5ee]/12 pb-3 text-xs text-[#cfd5e0]">
+                  <span className="tabular-figs inline-flex items-center gap-1.5 font-medium">
+                    {skyState.isNightPrimary ? (
+                      <Moon className="h-3.5 w-3.5 text-[#ffd28a]" aria-hidden="true" />
+                    ) : (
+                      <Sun className="h-3.5 w-3.5 text-[#ffd28a]" aria-hidden="true" />
+                    )}
+                    {skyState.label} · {skyState.phaseName}
+                  </span>
+                  <span className="text-[11px] uppercase tracking-[0.1em] text-[#ffd28a]">
+                    {activeStop.elevation}
+                  </span>
+                </div>
+
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onGoToStop(1);
+                    }}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#f8f5ee]/14 bg-[#f8f5ee]/8 text-xs font-semibold text-[#f8f5ee] active:bg-[#ffd28a] active:text-[#0a0c10]"
+                  >
+                    Work
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenProfileModal('experience');
+                    }}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#f8f5ee]/14 bg-[#f8f5ee]/8 text-xs font-semibold text-[#f8f5ee] active:bg-[#ffd28a] active:text-[#0a0c10]"
+                  >
+                    Story
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenProfileModal('contact');
+                    }}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#f8f5ee]/14 bg-[#f8f5ee]/8 text-xs font-semibold text-[#f8f5ee] active:bg-[#ffd28a] active:text-[#0a0c10]"
+                  >
+                    Contact
+                  </button>
+                </div>
+
+                <p className="mt-3.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9ea6b5]">
+                  Trail Stops
+                </p>
+                <div className="mt-2 grid grid-cols-2 gap-1.5">
+                  {SANCTUARY_STOPS.map((st, idx) => {
+                    const current = idx === activeIndex;
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          onGoToStop(idx);
+                        }}
+                        className={`flex min-h-10 items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
+                          current
+                            ? 'bg-[#ffd28a] font-semibold text-[#0a0c10]'
+                            : 'bg-[#f8f5ee]/5 font-medium text-[#e4e8f0] hover:bg-[#f8f5ee]/12'
+                        }`}
+                      >
+                        <span
+                          className={`tabular-figs text-[11px] font-semibold ${
+                            current ? 'text-[#0a0c10]/70' : 'text-[#ffd28a]'
+                          }`}
+                        >
+                          {st.num}
+                        </span>
+                        <span className="truncate">{st.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </nav>
+            </>
+          )}
+        </header>
+
+        {/* Quiet Right Elevation Ruler — Tight Hit Area Strictly on Visible Ticks & Buttons */}
+        <nav
+          aria-label="Ascent elevation stops"
+          className="pointer-events-none fixed top-1/2 right-6 z-30 hidden -translate-y-1/2 flex-col items-end gap-1 sm:right-9 md:flex"
+        >
+          <span className="tabular-figs mb-1.5 text-xs font-semibold tracking-[0.045em] text-[#ffd28a]">
+            {activeStop.elevation}
+          </span>
+          {SANCTUARY_STOPS.map((st, idx) => {
+            const isCurrent = idx === activeIndex;
+            return (
+              <button
+                key={st.id}
+                type="button"
+                aria-current={isCurrent ? 'step' : undefined}
+                aria-label={`Go to ${st.label} (${st.elevation})`}
+                onClick={() => onGoToStop(idx)}
+                className="pointer-events-auto group relative flex h-7 w-9 items-center justify-end"
+              >
+                <span
+                  className={`pointer-events-none absolute right-9 whitespace-nowrap text-xs tracking-[0.03em] transition-opacity ${
+                    isCurrent
+                      ? 'font-semibold text-[#f8f5ee] opacity-100'
+                      : 'font-medium text-[#eef1f6] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
+                  }`}
+                >
+                  {st.label}
+                </span>
+                <span
+                  className={`block h-[2px] transition-all ${
+                    isCurrent
+                      ? 'w-7 bg-[#ffd28a]'
+                      : 'w-3 bg-[#f8f5ee]/60 group-hover:w-5 group-hover:bg-[#f8f5ee]'
+                  }`}
+                />
+              </button>
+            );
+          })}
+
+          <div className="pointer-events-auto mt-2.5 flex items-center gap-1.5 pt-1 [text-shadow:none]">
+            <button
+              type="button"
+              aria-label="Previous stop"
+              disabled={activeIndex === 0}
+              onClick={() => onGoToStop(Math.max(0, activeIndex - 1))}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#f8f5ee]/40 bg-[#0b1220]/55 text-[#f8f5ee] backdrop-blur-sm transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a] disabled:pointer-events-none disabled:opacity-35"
+            >
+              <ArrowUp className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next stop"
+              disabled={activeIndex === totalStops - 1}
+              onClick={() => onGoToStop(Math.min(totalStops - 1, activeIndex + 1))}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#f8f5ee]/40 bg-[#0b1220]/55 text-[#f8f5ee] backdrop-blur-sm transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a] disabled:pointer-events-none disabled:opacity-35"
+            >
+              <ArrowDown className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </nav>
+
+        {/* High-Contrast Scannable Bottom-Left Editorial Copy */}
+        <div className="mt-auto flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div key={activeStop.id} className="hud-stage-enter space-y-3">
+            {hoveredStop && (
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#ffd28a]">
+                <span>Click 3D landmark · Open {hoveredStop.label}</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </p>
+            )}
+
+            {activeStop.type === 'intro' ? (
+              <div className="pointer-events-none max-w-xl space-y-3 text-[#f8f5ee] sm:space-y-4">
+                <div className="flex items-center gap-3 sm:gap-3.5">
+                  <img
+                    src={PROFILE.portrait}
+                    alt="Portrait of Logeswar S"
+                    width={455}
+                    height={455}
+                    className="h-10 w-10 shrink-0 rounded-full object-cover object-top ring-1 ring-[#f8f5ee]/45 sm:h-12 sm:w-12"
+                  />
+                  <div className="space-y-0.5 text-xs leading-[1.4] tracking-[0.02em] sm:text-[13px] sm:leading-[1.45]">
+                    <p className="font-semibold text-[#faf7f0]">
+                      {PROFILE.role} <span className="font-normal text-[#f8f5ee]/45">·</span>{' '}
+                      <span className="font-normal text-[#d4d9e3]">{PROFILE.experience}</span>
+                    </p>
+                    <p className="text-[11px] font-medium uppercase tracking-[0.09em] text-[#ffd28a] sm:text-xs">
+                      {PROFILE.focusCategories}{' '}
+                      <span className="text-[#f8f5ee]/35">·</span>{' '}
+                      <span className="text-[#d4d9e3]">{PROFILE.location}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <h1 className="font-display text-hero-display font-bold text-[#faf7f0]">
+                  Complex flows,
+                  <br />
+                  made <span className="text-[#ffd28a]">effortless.</span>
+                </h1>
+
+                <div className="pointer-events-auto flex flex-wrap items-center gap-4 pt-0.5 text-[13px] font-semibold tracking-[0.02em] sm:gap-5 sm:pt-1">
+                  <button
+                    type="button"
+                    onClick={() => onGoToStop(1)}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#faf7f0] px-5 py-2 font-semibold tracking-[0.02em] text-[#0a0c10] shadow-md transition-colors hover:bg-[#ffd28a] [text-shadow:none]"
+                  >
+                    <span>Start the Climb</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenProfileModal('experience')}
+                    className="inline-flex min-h-10 items-center text-[#d4d9e3] underline decoration-[#f8f5ee]/40 underline-offset-4 transition-colors hover:text-[#ffd28a] hover:decoration-[#ffd28a]"
+                  >
+                    Story
+                  </button>
+                  <span className="hidden text-xs font-normal tracking-[0.04em] text-[#b8bfcc] sm:inline">
+                    Scroll to explore
+                  </span>
+                </div>
+              </div>
+            ) : activeStudy ? (
+              <div className="pointer-events-none max-w-md space-y-2.5 text-[#f8f5ee] sm:space-y-4">
+                <div className="space-y-1 sm:space-y-1.5">
+                  <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em]">
+                    <span className="tabular-figs text-[#ffd28a]">{activeStudy.index}</span>
+                    <span className="text-[#f8f5ee]/35" aria-hidden="true">
+                      /
+                    </span>
+                    <span className="text-[#d4d9e3]">{activeStudy.category}</span>
+                  </div>
+
+                  <h2 className="font-display text-stop-display font-bold text-[#faf7f0]">
+                    {activeStudy.title}
+                  </h2>
+                </div>
+
+                <p className="max-w-[42ch] text-sm leading-[1.58] font-normal tracking-[0.012em] text-[#cfd5e0] sm:text-[15px] sm:leading-[1.68]">
+                  {activeStudy.shortLine}
+                </p>
+
+                <div className="pointer-events-auto flex flex-wrap items-center gap-4 pt-1 text-[13px] font-semibold tracking-[0.02em]">
+                  <button
+                    type="button"
+                    onClick={() => onOpenStudy(activeStudy)}
+                    className="inline-flex min-h-10 items-center rounded-full bg-[#faf7f0] px-5 py-2 font-semibold text-[#0a0c10] shadow-md transition-colors hover:bg-[#ffd28a] [text-shadow:none]"
+                  >
+                    View Case Study
+                  </button>
+                  {activeStudy.liveUrl && (
+                    <a
+                      href={activeStudy.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[#d4d9e3] underline decoration-[#f8f5ee]/40 underline-offset-4 transition-colors hover:text-[#ffd28a] hover:decoration-[#ffd28a]"
+                    >
+                      <span>Live</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+
+                  <div className="flex items-center gap-2 pl-1 [text-shadow:none]">
+                    <button
+                      type="button"
+                      aria-label="Previous stop"
+                      onClick={() => onGoToStop(Math.max(0, activeIndex - 1))}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#f8f5ee]/40 bg-[#0b1220]/55 text-[#f8f5ee] backdrop-blur-sm transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a]"
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next stop"
+                      onClick={() => onGoToStop(Math.min(totalStops - 1, activeIndex + 1))}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#f8f5ee]/40 bg-[#0b1220]/55 text-[#f8f5ee] backdrop-blur-sm transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a]"
+                    >
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : activeStop.type === 'experience' ? (
+              <div className="pointer-events-none max-w-2xl space-y-2.5 text-[#f8f5ee] sm:space-y-4">
+                <div className="space-y-1 sm:space-y-1.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#d4d9e3]">
+                    <span className="tabular-figs text-[#ffd28a]">07</span>{' '}
+                    <span className="text-[#f8f5ee]/35" aria-hidden="true">
+                      /
+                    </span>{' '}
+                    {PROFILE.experience} · {PROFILE.focusCategories}
+                  </p>
+
+                  <h2 className="font-display text-stop-display font-bold text-[#faf7f0] sm:whitespace-nowrap">
+                    {activeStop.label}
+                  </h2>
+                </div>
+
+                <p className="max-w-[44ch] text-sm leading-[1.6] font-normal tracking-[0.012em] text-[#cfd5e0] sm:text-[15px] sm:leading-[1.68]">
+                  {PROFILE.about}
+                </p>
+
+                <div className="pointer-events-auto flex flex-wrap items-center gap-4 pt-0.5 text-[13px] font-semibold tracking-[0.02em] sm:pt-1">
+                  <button
+                    type="button"
+                    onClick={() => onOpenProfileModal('experience')}
+                    className="min-h-10 rounded-full bg-[#faf7f0] px-5 py-2 font-semibold text-[#0a0c10] shadow-md transition-colors hover:bg-[#ffd28a] [text-shadow:none]"
+                  >
+                    Experience Timeline
+                  </button>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      aria-label="Previous stop"
+                      onClick={() => onGoToStop(activeIndex - 1)}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#f8f5ee]/40 bg-[#0b1220]/55 text-[#f8f5ee] backdrop-blur-sm transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a] [text-shadow:none]"
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onGoToStop(activeIndex + 1)}
+                      className="inline-flex items-center gap-1.5 text-[#d4d9e3] underline decoration-[#f8f5ee]/40 underline-offset-4 transition-colors hover:text-[#ffd28a] hover:decoration-[#ffd28a]"
+                    >
+                      <span>Summit</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="pointer-events-none max-w-lg space-y-2.5 text-[#f8f5ee] sm:space-y-4">
+                <div className="space-y-1 sm:space-y-1.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#d4d9e3]">
+                    <span className="tabular-figs text-[#ffd28a]">08</span>{' '}
+                    <span className="text-[#f8f5ee]/35" aria-hidden="true">
+                      /
+                    </span>{' '}
+                    {PROFILE.availability}
+                  </p>
+
+                  <h2 className="font-display text-hero-display font-bold text-[#faf7f0]">
+                    Made it to the <span className="text-[#ffd28a]">watchfire.</span>
+                  </h2>
+                </div>
+
+                <p className="max-w-[46ch] text-sm leading-[1.6] font-normal tracking-[0.012em] text-[#cfd5e0] sm:text-[15px] sm:leading-[1.68]">
+                  {PROFILE.experience} in {PROFILE.focusCategories} · {PROFILE.location} — open to UX
+                  &amp; Product Designer roles. Always happy to trade notes or build what comes next.
+                </p>
+
+                <div className="pointer-events-auto flex flex-wrap items-center gap-3.5 pt-0.5 text-[13px] font-semibold tracking-[0.02em] sm:gap-4 sm:pt-1">
+                  <a
+                    href={`mailto:${PROFILE.email}`}
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#f8f5ee] px-5 py-2 font-semibold text-[#0a0c10] shadow-md transition-colors hover:bg-[#ffd28a] [text-shadow:none]"
+                  >
+                    <span>{PROFILE.email}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    className="inline-flex items-center gap-1.5 text-[#f8f5ee] underline decoration-[#f8f5ee]/50 underline-offset-4 transition-colors hover:text-[#ffd28a] hover:decoration-[#ffd28a]"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#ffd28a]" aria-hidden="true" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenProfileModal('contact')}
+                    className="text-[#f8f5ee] underline decoration-[#f8f5ee]/50 underline-offset-4 transition-colors hover:text-[#ffd28a] hover:decoration-[#ffd28a]"
+                  >
+                    Socials
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Previous stop"
+                    onClick={() => onGoToStop(activeIndex - 1)}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#f8f5ee]/40 bg-[#0b1220]/55 text-[#f8f5ee] backdrop-blur-sm transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a] [text-shadow:none]"
+                  >
+                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onGoToStop(0)}
+                    className="text-[#eef1f6] underline decoration-[#f8f5ee]/35 underline-offset-4 transition-colors hover:text-[#ffd28a]"
+                  >
+                    Restart
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

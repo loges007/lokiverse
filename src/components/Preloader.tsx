@@ -1,0 +1,203 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { gsap, prefersReducedMotion } from '../lib/motion';
+
+interface PreloaderProps {
+  onComplete: () => void;
+}
+
+interface LoaderLine {
+  lead: string;
+  body: string;
+}
+
+const LOADER_BEATS: LoaderLine[] = [
+  {
+    lead: 'Hi, I am Logeswar.',
+    body: 'Putting the kettle on while the ridge wakes up.',
+  },
+  {
+    lead: 'Thank you for stopping by.',
+    body: 'Whether you came to hire, build together, or just wander — make yourself at home.',
+  },
+  {
+    lead: 'No rush on the climb.',
+    body: 'Scroll at your pace — I will meet you near the summit fire.',
+  },
+];
+
+export function Preloader({ onComplete }: PreloaderProps) {
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const beatRef = useRef<HTMLDivElement | null>(null);
+  const timelineRef = useRef<gsap.core.Timeline | null>(null);
+
+  const [beatIdx, setBeatIdx] = useState(0);
+  const [percent, setPercent] = useState(0);
+  const [done, setDone] = useState(false);
+
+  const finish = useCallback(() => {
+    setDone(true);
+    onComplete();
+  }, [onComplete]);
+
+  const handleSkip = useCallback(() => {
+    if (timelineRef.current) timelineRef.current.kill();
+    gsap.to(overlayRef.current, {
+      opacity: 0,
+      duration: 0.45,
+      ease: 'power2.out',
+      onComplete: finish,
+    });
+  }, [finish]);
+
+  useEffect(() => {
+    if (done) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleSkip();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [done, handleSkip]);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) {
+      finish();
+      return;
+    }
+
+    const counter = { val: 0 };
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ onComplete: finish });
+      timelineRef.current = tl;
+
+      tl.fromTo(
+        contentRef.current,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.4, ease: 'power2.out' },
+        0,
+      );
+
+      tl.to(
+        counter,
+        {
+          val: 100,
+          duration: 7.1,
+          ease: 'none',
+          onUpdate: () => setPercent(Math.round(counter.val)),
+        },
+        0.15,
+      );
+
+      // Sequential Beat 1 (0.15s -> 2.35s)
+      tl.fromTo(
+        beatRef.current,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' },
+        0.15,
+      );
+      tl.to(beatRef.current, { opacity: 0, y: -8, duration: 0.4, ease: 'power2.in' }, 2.1);
+
+      // Sequential Beat 2 (2.52s -> 4.75s)
+      tl.call(() => setBeatIdx(1), undefined, 2.52);
+      tl.fromTo(
+        beatRef.current,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' },
+        2.54,
+      );
+      tl.to(beatRef.current, { opacity: 0, y: -8, duration: 0.4, ease: 'power2.in' }, 4.5);
+
+      // Sequential Beat 3 (4.92s -> 7.15s)
+      tl.call(() => setBeatIdx(2), undefined, 4.92);
+      tl.fromTo(
+        beatRef.current,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' },
+        4.94,
+      );
+      tl.to(beatRef.current, { opacity: 0, y: -8, duration: 0.38, ease: 'power2.in' }, 6.85);
+
+      // Calm dissolve straight into the mountain cove
+      tl.to(overlayRef.current, { opacity: 0, duration: 0.65, ease: 'power2.inOut' }, 7.15);
+    }, overlayRef);
+
+    return () => ctx.revert();
+  }, [finish]);
+
+  if (done) return null;
+
+  const beat = LOADER_BEATS[beatIdx];
+
+  return (
+    <div ref={overlayRef} className="fixed inset-0 z-[90] bg-[#0a0c10] text-[#f2eee7]">
+      <div
+        ref={contentRef}
+        className="relative flex h-full flex-col justify-between px-6 py-7 sm:px-12 sm:py-10"
+      >
+        <div className="flex items-center justify-between text-xs tracking-[0.04em] text-[#9ea3ad]">
+          <span>Logeswar S — Product Designer</span>
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="inline-flex min-h-11 items-center rounded-full border border-[#f2eee7]/25 px-5 py-1.5 text-xs font-medium tracking-[0.03em] text-[#f2eee7] transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a]"
+          >
+            Skip Intro
+          </button>
+        </div>
+
+        {/* Left-Aligned Quiet Editorial Stage */}
+        <div
+          ref={beatRef}
+          aria-live="polite"
+          className="my-auto max-w-2xl space-y-4"
+        >
+          <div className="flex items-center gap-2" aria-hidden="true">
+            {LOADER_BEATS.map((_, idx) => (
+              <span
+                key={idx}
+                className={`block h-1 rounded-full transition-all duration-300 ${
+                  idx === beatIdx
+                    ? 'w-7 bg-[#e09b52]'
+                    : idx < beatIdx
+                      ? 'w-2.5 bg-[#f2eee7]/45'
+                      : 'w-2.5 bg-[#f2eee7]/15'
+                }`}
+              />
+            ))}
+          </div>
+          <p className="font-display text-3xl leading-[1.12] font-bold text-[#faf7f0] sm:text-5xl">
+            {beat.lead}
+          </p>
+          <p className="max-w-lg text-base leading-[1.68] font-normal tracking-[0.014em] text-[#a6acb8] sm:text-lg">
+            {beat.body}
+          </p>
+        </div>
+
+        <div className="space-y-4">
+          <div className="flex items-center justify-between text-xs tracking-[0.045em] text-[#9ea3ad]">
+            <span>Chennai, India</span>
+            <span className="tabular-figs text-[#c6c1b8]">
+              {String(percent).padStart(3, '0')}%
+            </span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Loading portfolio experience"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+            className="h-px w-full overflow-hidden bg-[#f2eee7]/15"
+          >
+            <div
+              className="h-full bg-[#e09b52] transition-[width] duration-150 ease-out"
+              style={{ width: `${percent}%` }}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
