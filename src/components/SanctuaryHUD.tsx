@@ -415,9 +415,6 @@ export function SanctuaryHUD({
                   >
                     Story
                   </button>
-                  <span className="hidden text-xs font-normal tracking-[0.04em] text-[#b8bfcc] sm:inline">
-                    Scroll to explore
-                  </span>
                 </div>
               </div>
             ) : activeStudy ? (
