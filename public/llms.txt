@@ -1,0 +1,80 @@
+# Logeswar S — Product Designer & UX/UI Designer
+
+> Portfolio of Logeswar S, a UX/UI & Product Designer based in Chennai, India with 2+ years of experience crafting SaaS and B2C web and mobile products, design systems, and AI-assisted interactive builds.
+
+## Profile & Contact
+- **Name**: Logeswar S
+- **Role**: UX/UI Designer | Product Designer
+- **Experience**: 2+ Years
+- **Location**: Chennai, India
+- **Availability**: Open to UX & Product Designer roles
+- **Email**: logeswar246@gmail.com
+- **Phone**: +91 8838531507
+- **Resume**: https://drive.google.com/file/d/1SqA2yD0B1Lrn0SVfclrLQivc7LWxDgYQ/view?usp=sharing (also mirrored at /docs/Logeswar_S_Resume.pdf)
+- **LinkedIn**: https://www.linkedin.com/in/logeswar-s-858108289/
+- **Behance**: https://www.behance.net/LOGESWAR
+- **Medium**: https://medium.com/@logesvolley07
+
+## Core Capabilities & Workflow
+- **UX Flows & Interaction Design**: User research, wireframes, usability testing, and interactive Figma prototypes.
+- **SaaS & B2C UI Design**: 2+ years crafting multi-role SaaS and B2C web and mobile interfaces.
+- **Figma Design Systems**: Variable tokens (color, spacing, type) and reusable components built for clean dev handoff.
+- **Accessibility & Responsive UI**: WCAG-aware contrast, visual hierarchy, micro-interactions, and multi-device layouts.
+- **AI-Assisted Output (Antigravity)**: Directing prompts and design intent into working, testable interactive builds.
+- **GitHub & Live Deployment**: Connecting versioned repositories to ship live sites via Vercel and Netlify.
+- **Conversational & AI UX**: Framing prompt clarity, guided onboarding, and calm feedback states in AI flows.
+- **Tools**: Figma, Antigravity, GitHub, Vercel, Netlify
+
+## Professional Experience
+
+### Cloudrevel Innovations — UX/UI Designer (Full-Time, Dec 2024 – Present)
+- Designed mobile and web interfaces across 5+ SaaS and B2C products, shipping MVPs smoothly across sprint cycles.
+- Conducted user research and crafted core-flow micro-interactions, boosting user engagement by 15%.
+- Built a Figma design system with variable tokens (color, spacing, typography) to keep UI consistent and speed up dev handoff.
+- Worked closely with cross-functional teams across sprints, iterating quickly on feedback, priorities, and technical needs.
+
+### Brain Quest Consultancy — UX/UI Design Intern (Oct – Nov 2024)
+- Designed responsive layouts for e-commerce, skincare, and lifestyle brands across multi-device viewports.
+- Improved visual hierarchy, spacing, and checkout steps, lifting task completion by 20% and handoff speed by 15%.
+
+### Diggaj Coder — UX/UI Design Intern (May – Aug 2024, Star Performer)
+- Created wireframes, interactive prototypes, competitor reviews, and brand-aligned UI components.
+- Awarded Star Performer for standardizing UI component libraries and reducing client revision loops.
+
+## Education
+- **Aspira Design, Chennai** — Advanced UX/UI Design Program (Sep 2023 – Jan 2024)
+- **PSG College of Arts & Science, Coimbatore** — B.Voc Networking & Mobile Application (Aug 2020 – May 2023)
+
+## Selected Case Studies
+
+### 01. Spacira — AI-Powered Property Management Platform (PropTech SaaS, 2025–2026)
+- **Affiliation**: Cloudrevel Innovations
+- **Live URL**: https://spacira.com/
+- **Highlight**: +15% engagement lift · Shared Figma variable token system across web and mobile
+- **Summary**: Separated owner portfolio oversight from fast one-tap tenant utilities, stress-tested across empty, error, and filter edge states.
+
+### 02. Diverge AI — Lateral Thinking Trainer powered by Gemini 2.5 (AI Product, 2026)
+- **Affiliation**: Independent Build
+- **Live URL**: https://diverge-ai-psi.vercel.app/
+- **Highlight**: Under 5s onboarding · <900ms structured Gemini 2.5 JSON scorecard
+- **Summary**: Turns Guilford's 1967 Alternative Uses test into a distraction-free ideation sprint with deferred AI scoring (Fluency, Flexibility, Originality) after the timer ends.
+
+### 03. Zepto Empty Cart — Quick Commerce Zero-State Redesign (Concept Case Study, 2025)
+- **Case Study URL**: https://logeswar.framer.website/zepto-casestudy
+- **Highlight**: Shifted zero-state flow from recall to recognition with 1-tap basket recovery
+- **Summary**: Replaces a dead-end empty cart screen in 10-minute delivery with time-aware daily staples and inline add controls.
+
+### 04. Mendly — Garment Repair & Restoration Atelier (Web & Service Design, 2026)
+- **Live URL**: https://mendly-mauve.vercel.app/
+- **Highlight**: Interactive zoomed stitch proof · Transparent 5-step repair flow
+- **Summary**: Builds customer trust upfront using an interactive macro weave before/after scrubber paired with honest pricing bands and guided pickup booking.
+
+### 05. Grow Up — Money Management & Financial Literacy App (FinTech Mobile Concept, 2024)
+- **Case Study URL**: https://www.behance.net/gallery/190789113/Grow-Up-UXUI-Case-Study
+- **Highlight**: Unifies budgeting, expense tracking, guided support, and financial learning
+- **Summary**: Combines everyday budgeting and spend tracking with personalized support and integrated educational resources in a 4-tab mobile experience.
+
+### 06. Aura Residences — Architectural Hospitality & Booking Console (Interactive Web, 2026)
+- **Live URL**: https://project-auraa.netlify.app/
+- **Highlight**: Live rate estimator · Scroll-driven arrival experience
+- **Summary**: Balances atmospheric coastal, alpine, and urban sanctuary storytelling with an inline transparent pricing and fee breakdown.

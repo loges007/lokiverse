@@ -1,0 +1,279 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark light;
+  --noir: #090d16;
+  --noir-elevated: #0f1524;
+  --chalk: #eae5db;
+  --chalk-bright: #f4f1ea;
+  --ink: #111215;
+  --ink-muted: #5a5d63;
+  --amber: #e09b52;
+  --ember: #d95d39;
+  --focus-ring: #ffd28a;
+  --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--noir);
+    color: var(--chalk-bright);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    line-height: 1.65;
+    letter-spacing: 0.015em;
+    word-spacing: 0.02em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--noir);
+    color: var(--chalk-bright);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    font-kerning: normal;
+    font-variant-ligatures: contextual;
+    letter-spacing: 0.008em;
+    word-spacing: 0.04em;
+  }
+
+  p {
+    text-wrap: pretty;
+    letter-spacing: 0.014em;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+  word-spacing: 0.02em;
+}
+
+.text-hero-display {
+  font-size: clamp(1.9rem, 1.3rem + 2.65vw, 3.85rem);
+  line-height: 1.05;
+}
+
+.text-stop-display {
+  font-size: clamp(1.75rem, 1.25rem + 2.2vw, 3.25rem);
+  line-height: 1.06;
+}
+
+@media (max-height: 620px) {
+  .text-hero-display {
+    font-size: clamp(1.75rem, 1.25rem + 2.2vh, 2.75rem);
+  }
+
+  .text-stop-display {
+    font-size: clamp(1.65rem, 1.2rem + 2vh, 2.5rem);
+  }
+}
+
+.hud-ink-shadow {
+  text-shadow:
+    0 1px 2px rgba(5, 9, 18, 0.78),
+    0 2px 14px rgba(5, 9, 18, 0.56);
+}
+
+.tabular-figs {
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1.25rem;
+  z-index: 100;
+  padding: 0.6rem 1.1rem;
+  border-radius: 9999px;
+  background: var(--chalk-bright);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  top: 1.25rem;
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+}
+
+:where(a:any-link, button, summary, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+@supports (animation-timeline: scroll()) {
+  @keyframes scrollProgressScale {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .scroll-progress-bar {
+    transform-origin: left;
+    animation: scrollProgressScale linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @keyframes editorialLift {
+    from {
+      opacity: 0.2;
+      transform: translate3d(0, 32px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .editorial-reveal {
+    animation: editorialLift linear both;
+    animation-timeline: view();
+    animation-range: entry 4% cover 28%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress-bar,
+  .editorial-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@keyframes hudStageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hud-stage-enter {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hud-stage-enter {
+    animation: hudStageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Native <dialog> Screening Room Monograph */
+dialog.solstice-dialog {
+  --focus-ring: #9a3214;
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(17, 18, 21, 0.14);
+  border-radius: 20px;
+  background: #f1ece2;
+  color: var(--ink);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.55);
+  overscroll-behavior: contain;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.985);
+  transition:
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    display 0.28s,
+    overlay 0.28s;
+  transition-behavior: allow-discrete;
+}
+
+dialog.solstice-dialog[open] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@starting-style {
+  dialog.solstice-dialog[open] {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+}
+
+dialog.solstice-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(5, 6, 8, 0.78);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  transition:
+    opacity 0.28s ease,
+    display 0.28s,
+    overlay 0.28s;
+  transition-behavior: allow-discrete;
+}
+
+dialog.solstice-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.solstice-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.solstice-dialog,
+  dialog.solstice-dialog::backdrop {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  dialog.solstice-dialog {
+    border: 1px solid CanvasText;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090d16;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2b2d33;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d95d39;
+}
