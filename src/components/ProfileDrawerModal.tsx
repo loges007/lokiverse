@@ -135,16 +135,16 @@ export function ProfileDrawerModal({
             </button>
           </div>
 
-          <div className="p-4 sm:p-8 lg:p-10">
+          <div className="p-5 sm:p-8 lg:p-10">
             {tab === 'experience' && (
               <div
                 id="profile-panel-experience"
                 role="tabpanel"
                 aria-labelledby="profile-tab-experience"
-                className="grid gap-7 sm:gap-10 lg:grid-cols-12"
+                className="grid gap-8 sm:gap-10 lg:grid-cols-12"
               >
                 <div className="lg:col-span-4">
-                  <div className="w-24 overflow-hidden rounded-2xl border border-[#111215]/14 bg-[#e4ded2] sm:w-36">
+                  <div className="w-24 overflow-hidden rounded-2xl border border-[#111215]/14 bg-[#e4ded2] sm:w-32">
                     <img
                       src={PROFILE.portrait}
                       alt="Logeswar S"
@@ -156,10 +156,10 @@ export function ProfileDrawerModal({
                   <h2 className="font-display mt-4 text-2xl font-bold text-[#0e0f12]">
                     {PROFILE.brand}
                   </h2>
-                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#9a3214]">
+                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#9a3214]">
                     {PROFILE.role} · {PROFILE.experience} · {PROFILE.focusCategories}
                   </p>
-                  <p className="mt-3 text-sm leading-[1.68] font-normal tracking-[0.01em] text-[#2e3138]">{PROFILE.about}</p>
+                  <p className="mt-3 text-[14px] leading-[1.64] font-normal tracking-[-0.003em] text-[#2e3138]">{PROFILE.about}</p>
 
                   <div className="mt-6 space-y-3 border-t border-[#111215]/14 pt-5">
                     <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0e0f12]">Capabilities</p>
@@ -224,9 +224,9 @@ export function ProfileDrawerModal({
                             {exp.period}
                           </span>
                         </div>
-                        <ul className="mt-3 list-disc space-y-2 pl-5 marker:text-[#9a3214]">
+                        <ul className="mt-3 list-disc space-y-1.5 pl-5 marker:text-[#9a3214]">
                           {exp.highlights.map((h) => (
-                            <li key={h} className="text-sm leading-[1.7] tracking-[0.012em] text-[#2b2d33]">
+                            <li key={h} className="text-[14px] leading-[1.65] tracking-[-0.003em] text-[#2b2d33] sm:text-[14.5px]">
                               {h}
                             </li>
                           ))}
@@ -261,14 +261,14 @@ export function ProfileDrawerModal({
                 id="profile-panel-contact"
                 role="tabpanel"
                 aria-labelledby="profile-tab-contact"
-                className="grid gap-10 lg:grid-cols-12"
+                className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-12"
               >
                 <div className="lg:col-span-7">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9a3214]">{PROFILE.availability}</p>
-                  <h2 className="font-display mt-2 text-3xl font-bold text-[#0e0f12] sm:text-5xl">
+                  <h2 className="font-display mt-2 text-[1.9rem] leading-[1.08] font-bold text-[#0e0f12] sm:text-[2.75rem]">
                     Let&apos;s build something people remember.
                   </h2>
-                  <p className="mt-4 max-w-[48ch] text-[15px] leading-[1.7] font-normal tracking-[0.01em] text-[#2e3138]">
+                  <p className="mt-4 max-w-[44ch] text-[14.5px] leading-[1.65] font-normal tracking-[-0.003em] text-[#2e3138] sm:text-[15px]">
                     {PROFILE.experience} across {PROFILE.focusCategories} — open to UX &amp; Product Designer roles.
                   </p>
 

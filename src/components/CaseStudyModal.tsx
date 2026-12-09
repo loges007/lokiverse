@@ -129,16 +129,16 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
             </div>
           </div>
 
-          <div key={study.id} className="hud-stage-enter p-4 sm:p-8 lg:p-10">
-            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div key={study.id} className="hud-stage-enter p-5 sm:p-8 lg:p-10">
+            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end sm:gap-5">
               <div>
                 <h2
                   id="monograph-title"
-                  className="font-display text-4xl font-bold text-[#0e0f12] sm:text-5xl"
+                  className="font-display text-[1.95rem] leading-[1.08] font-bold text-[#0e0f12] sm:text-[2.75rem]"
                 >
                   {study.title}
                 </h2>
-                <p className="mt-2 text-base font-normal leading-snug tracking-[0.012em] text-[#494c53] sm:text-lg">
+                <p className="mt-2 text-[15px] font-normal leading-snug tracking-[-0.003em] text-[#494c53] sm:text-[17px]">
                   {study.subtitle}
                 </p>
               </div>
@@ -148,7 +148,7 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
                   href={study.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#111215] px-5 py-2.5 text-xs font-semibold tracking-[0.025em] text-[#f4f1ea] transition-colors hover:bg-[#9a3214]"
+                  className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-[#111215] px-5 py-2 text-xs font-semibold tracking-[-0.005em] text-[#f4f1ea] transition-colors hover:bg-[#9a3214]"
                 >
                   <span>{study.liveLabel ?? 'Visit'}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -158,7 +158,7 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
                   href={study.caseStudyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-[#111215] px-5 py-2.5 text-xs font-semibold text-[#f4f1ea] transition-colors hover:bg-[#d95d39]"
+                  className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-[#111215] px-5 py-2 text-xs font-semibold tracking-[-0.005em] text-[#f4f1ea] transition-colors hover:bg-[#d95d39]"
                 >
                   <span>{study.caseStudyLabel ?? 'View Case Study'}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -248,54 +248,54 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
               </div>
             )}
 
-            <div className="mt-10 space-y-7 border-b border-[#111215]/14 pb-10">
-              <div className="grid gap-2 sm:grid-cols-12 sm:gap-8">
+            <div className="mt-8 space-y-6 border-b border-[#111215]/14 pb-8 sm:mt-10 sm:space-y-7 sm:pb-10">
+              <div className="grid gap-1.5 sm:grid-cols-12 sm:items-baseline sm:gap-8">
                 <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0e0f12] sm:col-span-3">
                   Background
                 </h3>
-                <p className="max-w-[62ch] text-[15px] leading-[1.72] font-normal tracking-[0.01em] text-[#2e3138] sm:col-span-9">
+                <p className="max-w-[60ch] text-[14.5px] leading-[1.68] font-normal tracking-[-0.003em] text-[#2e3138] sm:col-span-9 sm:text-[15px]">
                   {study.context}
                 </p>
               </div>
 
-              <div className="grid gap-2 sm:grid-cols-12 sm:gap-8">
+              <div className="grid gap-1.5 sm:grid-cols-12 sm:items-baseline sm:gap-8">
                 <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0e0f12] sm:col-span-3">
                   Problem
                 </h3>
-                <p className="max-w-[62ch] text-[15px] leading-[1.72] font-normal tracking-[0.01em] text-[#2e3138] sm:col-span-9">
+                <p className="max-w-[60ch] text-[14.5px] leading-[1.68] font-normal tracking-[-0.003em] text-[#2e3138] sm:col-span-9 sm:text-[15px]">
                   {study.problem}
                 </p>
               </div>
 
-              <div className="grid gap-2 sm:grid-cols-12 sm:gap-8">
+              <div className="grid gap-1.5 sm:grid-cols-12 sm:items-baseline sm:gap-8">
                 <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0e0f12] sm:col-span-3">
                   Approach
                 </h3>
-                <p className="max-w-[62ch] text-[15px] leading-[1.72] font-normal tracking-[0.01em] text-[#2e3138] sm:col-span-9">
+                <p className="max-w-[60ch] text-[14.5px] leading-[1.68] font-normal tracking-[-0.003em] text-[#2e3138] sm:col-span-9 sm:text-[15px]">
                   {study.approach}
                 </p>
               </div>
 
-              <div className="grid gap-2 sm:grid-cols-12 sm:gap-8">
+              <div className="grid gap-1.5 sm:grid-cols-12 sm:items-baseline sm:gap-8">
                 <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0e0f12] sm:col-span-3">
                   Decisions
                 </h3>
-                <ul className="max-w-[62ch] list-disc space-y-2.5 pl-5 marker:text-[#9a3214] sm:col-span-9">
+                <ul className="max-w-[60ch] list-disc space-y-2 pl-5 marker:text-[#9a3214] sm:col-span-9">
                   {study.decisions.map((d) => (
-                    <li key={d} className="text-[15px] leading-[1.72] font-normal tracking-[0.01em] text-[#2e3138]">
+                    <li key={d} className="text-[14.5px] leading-[1.68] font-normal tracking-[-0.003em] text-[#2e3138] sm:text-[15px]">
                       {d}
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="grid gap-2 sm:grid-cols-12 sm:gap-8">
+              <div className="grid gap-1.5 sm:grid-cols-12 sm:items-baseline sm:gap-8">
                 <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0e0f12] sm:col-span-3">
                   Outcomes
                 </h3>
-                <ul className="max-w-[62ch] list-disc space-y-2.5 pl-5 marker:text-[#9a3214] sm:col-span-9">
+                <ul className="max-w-[60ch] list-disc space-y-2 pl-5 marker:text-[#9a3214] sm:col-span-9">
                   {study.outcomes.map((o) => (
-                    <li key={o} className="text-[15px] font-medium leading-[1.72] tracking-[0.012em] text-[#111215]">
+                    <li key={o} className="text-[14.5px] font-medium leading-[1.68] tracking-[-0.003em] text-[#111215] sm:text-[15px]">
                       {o}
                     </li>
                   ))}

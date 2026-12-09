@@ -21,9 +21,9 @@
     color: var(--chalk-bright);
     font-family: var(--font-sans);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    line-height: 1.65;
-    letter-spacing: 0.006em;
-    word-spacing: 0.01em;
+    line-height: 1.62;
+    letter-spacing: -0.003em;
+    word-spacing: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -43,30 +43,30 @@
     text-wrap: balance;
     font-kerning: normal;
     font-variant-ligatures: contextual;
-    letter-spacing: -0.016em;
-    word-spacing: 0.01em;
+    letter-spacing: -0.02em;
+    word-spacing: 0;
   }
 
   p {
     text-wrap: pretty;
-    letter-spacing: 0.006em;
+    letter-spacing: -0.003em;
   }
 }
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.024em;
+  letter-spacing: -0.026em;
   word-spacing: 0;
 }
 
 .text-hero-display {
-  font-size: clamp(1.9rem, 1.3rem + 2.65vw, 3.85rem);
-  line-height: 1.05;
+  font-size: clamp(2rem, 1.45rem + 2.55vw, 3.85rem);
+  line-height: 1.04;
 }
 
 .text-stop-display {
-  font-size: clamp(1.75rem, 1.25rem + 2.2vw, 3.25rem);
-  line-height: 1.06;
+  font-size: clamp(1.85rem, 1.3rem + 2.2vw, 3.35rem);
+  line-height: 1.04;
 }
 
 @media (max-height: 620px) {
@@ -81,8 +81,8 @@
 
 .hud-ink-shadow {
   text-shadow:
-    0 1px 2px rgba(5, 9, 18, 0.78),
-    0 2px 14px rgba(5, 9, 18, 0.56);
+    0 1px 2px rgba(4, 7, 14, 0.92),
+    0 2px 18px rgba(4, 7, 14, 0.72);
 }
 
 .tabular-figs {

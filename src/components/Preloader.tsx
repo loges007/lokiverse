@@ -137,12 +137,12 @@ export function Preloader({ onComplete }: PreloaderProps) {
         ref={contentRef}
         className="relative flex h-full flex-col justify-between px-6 py-7 sm:px-12 sm:py-10"
       >
-        <div className="flex items-center justify-between text-xs tracking-[0.04em] text-[#9ea3ad]">
+        <div className="flex items-center justify-between text-xs tracking-normal text-[#aeb4c0]">
           <span>Logeswar S — Product Designer</span>
           <button
             type="button"
             onClick={handleSkip}
-            className="inline-flex min-h-11 items-center rounded-full border border-[#f2eee7]/25 px-5 py-1.5 text-xs font-medium tracking-[0.03em] text-[#f2eee7] transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a]"
+            className="inline-flex min-h-10 items-center rounded-full border border-[#f2eee7]/25 px-4.5 py-1.5 text-xs font-medium tracking-[-0.005em] text-[#f2eee7] transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a]"
           >
             Skip Intro
           </button>
@@ -168,16 +168,16 @@ export function Preloader({ onComplete }: PreloaderProps) {
               />
             ))}
           </div>
-          <p className="font-display text-3xl leading-[1.12] font-bold text-[#faf7f0] sm:text-5xl">
+          <p className="font-display text-[1.75rem] leading-[1.1] font-bold text-[#faf7f0] sm:text-5xl">
             {beat.lead}
           </p>
-          <p className="max-w-lg text-base leading-[1.68] font-normal tracking-[0.014em] text-[#a6acb8] sm:text-lg">
+          <p className="max-w-lg text-[15px] leading-[1.64] font-normal tracking-[-0.003em] text-[#bcc2ce] sm:text-lg">
             {beat.body}
           </p>
         </div>
 
         <div className="space-y-4">
-          <div className="flex items-center justify-between text-xs tracking-[0.045em] text-[#9ea3ad]">
+          <div className="flex items-center justify-between text-xs tracking-normal text-[#aeb4c0]">
             <span>Chennai, India</span>
             <span className="tabular-figs text-[#c6c1b8]">
               {String(percent).padStart(3, '0')}%
