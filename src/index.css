@@ -22,8 +22,8 @@
     font-family: var(--font-sans);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     line-height: 1.65;
-    letter-spacing: 0.015em;
-    word-spacing: 0.02em;
+    letter-spacing: 0.006em;
+    word-spacing: 0.01em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -43,20 +43,20 @@
     text-wrap: balance;
     font-kerning: normal;
     font-variant-ligatures: contextual;
-    letter-spacing: 0.008em;
-    word-spacing: 0.04em;
+    letter-spacing: -0.016em;
+    word-spacing: 0.01em;
   }
 
   p {
     text-wrap: pretty;
-    letter-spacing: 0.014em;
+    letter-spacing: 0.006em;
   }
 }
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
-  word-spacing: 0.02em;
+  letter-spacing: -0.024em;
+  word-spacing: 0;
 }
 
 .text-hero-display {
