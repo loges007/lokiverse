@@ -1,0 +1,16 @@
+# Logs & runtime
+logs
+*.log
+npm-debug.log*
+
+# Dependencies & build outputs
+node_modules
+dist
+dist-ssr
+*.tsbuildinfo
+
+# Editor & OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.playwright-mcp
