@@ -384,6 +384,9 @@ export function SanctuaryHUD({
                     alt="Portrait of Logeswar S"
                     width={455}
                     height={455}
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
                     className="h-10 w-10 shrink-0 rounded-full object-cover object-top ring-1 ring-[#f8f5ee]/45 sm:h-11 sm:w-11"
                   />
                   <div className="space-y-0.5 text-xs leading-[1.38] tracking-normal sm:text-[13px] sm:leading-[1.42]">

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
-import type { CaseStudy } from '../data/portfolio';
+import { CASE_STUDIES, type CaseStudy } from '../data/portfolio';
 
 interface CaseStudyModalProps {
   study: CaseStudy | null;
@@ -11,13 +11,31 @@ interface CaseStudyModalProps {
 export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyModalProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [lensIndex, setLensIndex] = useState<0 | 1>(0);
   const [readProgress, setReadProgress] = useState(0);
+  const [imgLoaded, setImgLoaded] = useState(false);
 
   useEffect(() => {
     setLensIndex(0);
     setReadProgress(0);
+    setImgLoaded(Boolean(imgRef.current?.complete && imgRef.current.naturalWidth > 0));
   }, [study?.id]);
+
+  // Preload adjacent sibling mockups while reading the current case study
+  useEffect(() => {
+    if (!study) return;
+    const idx = CASE_STUDIES.findIndex((c) => c.id === study.id);
+    if (idx === -1) return;
+    [
+      CASE_STUDIES[(idx + 1) % CASE_STUDIES.length],
+      CASE_STUDIES[(idx - 1 + CASE_STUDIES.length) % CASE_STUDIES.length],
+    ].forEach((neighbor) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = neighbor.image;
+    });
+  }, [study]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -185,14 +203,34 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
               </div>
             </dl>
 
-            {/* Uncropped full-mockup display */}
-            <div className="mt-7 flex items-center justify-center overflow-hidden rounded-xl border border-[#111215]/12 bg-[#0b0c0f] p-2 sm:p-4">
+            {/* Uncropped full-mockup display with graceful loading shimmer */}
+            <div className="relative mt-7 flex min-h-[220px] items-center justify-center overflow-hidden rounded-xl border border-[#111215]/12 bg-[#0b0c0f] p-2 sm:min-h-[340px] sm:p-4">
+              {!imgLoaded && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[#12141a]"
+                >
+                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#f4f1ea]/20 border-t-[#e09b52]" />
+                  <span className="text-xs font-medium text-[#b8bfcc]">
+                    Loading preview…
+                  </span>
+                </div>
+              )}
               <img
+                ref={imgRef}
+                key={study.image}
                 src={study.image}
                 alt={study.imageAlt}
                 width={1600}
                 height={1200}
-                className="max-h-[58svh] w-auto max-w-full rounded-lg object-contain"
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                onLoad={() => setImgLoaded(true)}
+                onError={() => setImgLoaded(true)}
+                className={`max-h-[58svh] w-auto max-w-full rounded-lg object-contain transition-opacity duration-300 ${
+                  imgLoaded ? 'opacity-100' : 'opacity-0'
+                }`}
               />
             </div>
 
