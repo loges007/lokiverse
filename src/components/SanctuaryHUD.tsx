@@ -571,7 +571,7 @@ export function SanctuaryHUD({
                 </div>
               </div>
             ) : (
-              <div className="pointer-events-none max-w-lg space-y-3 text-[#f8f5ee] sm:space-y-3.5">
+              <div className="pointer-events-none max-w-xl space-y-2.5 text-[#f8f5ee] sm:space-y-3">
                 <div className="space-y-1.5">
                   <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-[#f2ede3] sm:gap-2.5 sm:tracking-[0.15em]">
                     <span className="tabular-figs shrink-0 text-[#ffd28a]">{activeStop.num}</span>
@@ -579,17 +579,17 @@ export function SanctuaryHUD({
                     <span className="truncate">{PROFILE.availability}</span>
                   </p>
 
-                  <h2 className="font-display text-hero-display font-bold text-[#fbf9f4]">
+                  <h2 className="font-display text-stop-display font-bold text-[#fbf9f4]">
                     Made it to the <span className="text-[#ffd28a]">watchfire.</span>
                   </h2>
                 </div>
 
-                <p className="max-w-[36ch] text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:max-w-[44ch] sm:text-[0.975rem] sm:leading-[1.62] sm:tracking-[-0.003em]">
-                  {PROFILE.experience} in {PROFILE.focusCategories} · {PROFILE.location} — open to UX
-                  &amp; Product Designer roles. Always happy to trade notes or build what comes next.
+                <p className="max-w-[36ch] text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:max-w-[42ch] sm:text-[0.95rem] sm:leading-[1.6] sm:tracking-[-0.003em]">
+                  {PROFILE.focusCategories} · {PROFILE.location} — always glad to trade notes or
+                  build what comes next.
                 </p>
 
-                <div className="pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-3 pt-1 text-[0.875rem] font-semibold tracking-normal sm:text-[0.8125rem] sm:tracking-[-0.005em]">
+                <div className="pointer-events-auto flex flex-wrap items-center gap-x-3.5 gap-y-2.5 pt-1 text-[0.875rem] font-semibold tracking-normal sm:text-[0.8125rem] sm:tracking-[-0.005em]">
                   <a
                     href={`mailto:${PROFILE.email}`}
                     className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#faf7f0] px-5 py-2.5 font-semibold text-[#0a0c10] shadow-[0_6px_20px_rgba(4,7,14,0.35)] transition-all duration-200 hover:-translate-y-px hover:bg-[#ffd28a] sm:min-h-10 sm:py-2 [text-shadow:none]"
@@ -600,26 +600,15 @@ export function SanctuaryHUD({
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="inline-flex min-h-11 items-center gap-1.5 text-[#f2ede3] underline decoration-[#f8f5ee]/35 underline-offset-[5px] transition-colors hover:text-[#ffd28a] hover:decoration-[#ffd28a] sm:min-h-10"
+                    title={copied ? 'Copied email' : 'Copy email'}
+                    aria-label={copied ? 'Email copied to clipboard' : 'Copy email address'}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#f8f5ee]/28 bg-[#090d16]/62 text-[#f8f5ee] backdrop-blur-md transition-colors hover:border-[#ffd28a] hover:bg-[#090d16]/85 hover:text-[#ffd28a] sm:h-10 sm:w-10 [text-shadow:none]"
                   >
                     {copied ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-[#ffd28a]" aria-hidden="true" />
-                        <span>Copied</span>
-                      </>
+                      <Check className="h-4 w-4 text-[#ffd28a]" aria-hidden="true" />
                     ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Copy</span>
-                      </>
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpenProfileModal('contact')}
-                    className="inline-flex min-h-11 items-center text-[#f2ede3] underline decoration-[#f8f5ee]/35 underline-offset-[5px] transition-colors hover:text-[#ffd28a] hover:decoration-[#ffd28a] sm:min-h-10"
-                  >
-                    Socials
                   </button>
                   <a
                     href={PROFILE.behance}
@@ -627,9 +616,16 @@ export function SanctuaryHUD({
                     rel="noreferrer"
                     className="inline-flex min-h-11 items-center gap-1 text-[#ffd28a] underline decoration-[#ffd28a]/50 underline-offset-[5px] transition-colors hover:text-[#f8f5ee] hover:decoration-[#f8f5ee] sm:min-h-10"
                   >
-                    <span>More on Behance</span>
+                    <span>Behance</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
+                  <button
+                    type="button"
+                    onClick={() => onOpenProfileModal('contact')}
+                    className="inline-flex min-h-11 items-center text-[#f2ede3] underline decoration-[#f8f5ee]/35 underline-offset-[5px] transition-colors hover:text-[#ffd28a] hover:decoration-[#ffd28a] sm:min-h-10"
+                  >
+                    Socials
+                  </button>
                   <button
                     type="button"
                     aria-label="Previous stop"
