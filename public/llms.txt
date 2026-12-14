@@ -60,7 +60,7 @@
 ### 03. Diverge AI — Lateral Thinking & Creative Problem-Solving Trainer (AI Product, 2026)
 - **Affiliation**: Independent Build
 - **Live URL**: https://diverge-ai-psi.vercel.app/
-- **Highlight**: Under 5s onboarding · <900ms structured Gemini 2.5 JSON scorecard
+- **Highlight**: Zero-gate sprint · Deferred AI scoring
 - **Summary**: A lateral brain trainer testing your creative problem-solving through fast ideation sprints with deferred Gemini 2.5 scoring (Fluency, Flexibility, Originality).
 
 ### 04. Mendly — Garment Repair & Restoration Atelier (Web & Service Design, 2026)
@@ -71,7 +71,7 @@
 ### 05. Aura Residences — Luxury Villa Booking Experience (Interactive Web, 2026)
 - **Affiliation**: Built with Antigravity
 - **Live URL**: https://project-auraa.netlify.app/
-- **Highlight**: Live rate estimator · Scroll-driven arrival experience
+- **Highlight**: Curated villa UX · Transparent pricing
 - **Summary**: Luxury villa booking experience built with Antigravity, balancing nocturnal coastal, alpine, and urban storytelling with an inline pricing breakdown.
 
 More case studies and UI explorations: https://www.behance.net/LOGESWAR
