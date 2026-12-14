@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { CASE_STUDIES, type CaseStudy } from '../data/portfolio';
 import {
+  computeAtmospherePalette,
   createAtmosphereSkyMaterial,
   createFjordWaterMaterial,
   createSoftGlowParticlesMaterial,
@@ -415,7 +416,13 @@ export function SolsticeWorld3D({
     );
     applyStoneGrain(darkBasaltMat);
     const bronzeGlowMat = trackMat(
-      new THREE.MeshStandardMaterial({ color: 0xb5824f, roughness: 0.34, metalness: 0.72 }),
+      new THREE.MeshStandardMaterial({
+        color: 0xb5824f,
+        roughness: 0.34,
+        metalness: 0.72,
+        emissive: 0xc97b32,
+        emissiveIntensity: 0.08,
+      }),
     );
     const cedarMat = trackMat(
       new THREE.MeshStandardMaterial({ color: 0x61412e, roughness: 0.76, metalness: 0.06 }),
@@ -465,11 +472,11 @@ export function SolsticeWorld3D({
         gate.add(sconce);
       });
 
-      const lintel = new THREE.Mesh(gateBeamGeo, cedarMat);
-      lintel.position.set(0, 10.35, 0);
-      lintel.castShadow = true;
-      lintel.receiveShadow = true;
-      gate.add(lintel);
+      const beam = new THREE.Mesh(gateBeamGeo, cedarMat);
+      beam.position.set(0, 10.35, 0);
+      beam.castShadow = true;
+      beam.receiveShadow = true;
+      gate.add(beam);
 
       const capRoof = new THREE.Mesh(gateRoofGeo, darkBasaltMat);
       capRoof.position.set(0, 10.82, 0);
@@ -563,6 +570,8 @@ export function SolsticeWorld3D({
     interface PavilionStage {
       stop: SanctuaryStop;
       sculpture: SculptureHandle;
+      galleryWash: THREE.PointLight;
+      sculptFill: THREE.PointLight;
     }
     const pavilions: PavilionStage[] = [];
 
@@ -672,6 +681,8 @@ export function SolsticeWorld3D({
       pavilions.push({
         stop,
         sculpture: sculpt,
+        galleryWash,
+        sculptFill,
       });
 
       // Beveled stone bridge threshold connecting causeway cleanly to overlook deck
@@ -873,7 +884,14 @@ export function SolsticeWorld3D({
       phase: number;
     }
     const birds: BirdUnit[] = [];
-    const birdMat = trackMat(new THREE.MeshBasicMaterial({ color: 0x0b101b, side: THREE.DoubleSide }));
+    const birdMat = trackMat(
+      new THREE.MeshBasicMaterial({
+        color: 0x0b101b,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 1,
+      }),
+    );
     const wingGeo = trackGeo(new THREE.PlaneGeometry(0.45, 0.14));
     wingGeo.translate(0.22, 0, 0);
 
@@ -1142,13 +1160,35 @@ export function SolsticeWorld3D({
     let blendDay = targetIst.dayMix;
     let blendSunset = targetIst.sunsetMix;
     let blendNight = targetIst.nightMix;
-    let blendHemiIntensity = targetIst.hemiIntensity;
-    let blendSunIntensity = targetIst.sunLightIntensity;
+    let blendSunElev = targetIst.sunElevationDeg;
+    let blendSunAzim = targetIst.sunAzimuthDeg;
+    let blendMoonElev = targetIst.moonElevationDeg;
+    let blendMoonAzim = targetIst.moonAzimuthDeg;
+    let blendLightElev = targetIst.lightElevationDeg;
+    let blendLightAzim = targetIst.lightAzimuthDeg;
     const blendFogColor = new THREE.Color(targetIst.fogColor);
     const blendHemiSky = new THREE.Color(targetIst.hemiSky);
     const blendHemiGround = new THREE.Color(targetIst.hemiGround);
     const blendSunLightColor = new THREE.Color(targetIst.sunLightColor);
+    const blendRimColor = new THREE.Color(targetIst.rimColor);
     const targetCol = new THREE.Color();
+
+    const skyTrans = {
+      active: false,
+      elapsed: 0,
+      duration: 1.9,
+      isSweep: false,
+      goingToNight: false,
+      fromDay: blendDay,
+      fromSunset: blendSunset,
+      fromNight: blendNight,
+      fromSunElev: blendSunElev,
+      fromSunAzim: blendSunAzim,
+      fromMoonElev: blendMoonElev,
+      fromMoonAzim: blendMoonAzim,
+      fromLightElev: blendLightElev,
+      fromLightAzim: blendLightAzim,
+    };
 
     let rafId = 0;
     const start = performance.now();
@@ -1195,35 +1235,127 @@ export function SolsticeWorld3D({
         clearHoverState();
       }
 
-      // Poll live Indian Standard Time every 2 seconds, or immediately on manual Night/Day toggle
-      if (skyModeRef.current !== activeSkyMode || now - lastIstCheck > 2000) {
+      // Poll live Indian Standard Time every 2 seconds, or choreograph immediately on manual Night/Day toggle
+      const modeChanged = skyModeRef.current !== activeSkyMode;
+      if (modeChanged || now - lastIstCheck > 2000) {
         activeSkyMode = skyModeRef.current;
         targetIst = getIndianTimelineState(new Date(), activeSkyMode);
         lastIstCheck = now;
+
+        if (modeChanged) {
+          if (prefersReduced) {
+            skyTrans.active = false;
+            blendDay = targetIst.dayMix;
+            blendSunset = targetIst.sunsetMix;
+            blendNight = targetIst.nightMix;
+            blendSunElev = targetIst.sunElevationDeg;
+            blendSunAzim = targetIst.sunAzimuthDeg;
+            blendMoonElev = targetIst.moonElevationDeg;
+            blendMoonAzim = targetIst.moonAzimuthDeg;
+            blendLightElev = targetIst.lightElevationDeg;
+            blendLightAzim = targetIst.lightAzimuthDeg;
+          } else {
+            const nightDelta = Math.abs(targetIst.nightMix - blendNight);
+            skyTrans.active = true;
+            skyTrans.elapsed = 0;
+            skyTrans.duration = 1.15 + nightDelta * 0.85;
+            skyTrans.isSweep = nightDelta > 0.32;
+            skyTrans.goingToNight = targetIst.nightMix > blendNight;
+            skyTrans.fromDay = blendDay;
+            skyTrans.fromSunset = blendSunset;
+            skyTrans.fromNight = blendNight;
+            skyTrans.fromSunElev = blendSunElev;
+            skyTrans.fromSunAzim = blendSunAzim;
+            skyTrans.fromMoonElev = blendMoonElev;
+            skyTrans.fromMoonAzim = blendMoonAzim;
+            skyTrans.fromLightElev = blendLightElev;
+            skyTrans.fromLightAzim = blendLightAzim;
+          }
+        }
       }
 
-      const skyAlpha = prefersReduced ? 1 : 1 - Math.exp(-3.8 * dt);
-      blendDay += (targetIst.dayMix - blendDay) * skyAlpha;
-      blendSunset += (targetIst.sunsetMix - blendSunset) * skyAlpha;
-      blendNight += (targetIst.nightMix - blendNight) * skyAlpha;
-      blendHemiIntensity += (targetIst.hemiIntensity - blendHemiIntensity) * skyAlpha;
-      blendSunIntensity += (targetIst.sunLightIntensity - blendSunIntensity) * skyAlpha;
+      if (skyTrans.active) {
+        skyTrans.elapsed = Math.min(skyTrans.duration, skyTrans.elapsed + dt);
+        const rawP = skyTrans.elapsed / Math.max(0.001, skyTrans.duration);
+        const p = rawP * rawP * rawP * (rawP * (rawP * 6 - 15) + 10);
 
-      blendFogColor.lerp(targetCol.setHex(targetIst.fogColor), skyAlpha);
-      blendHemiSky.lerp(targetCol.setHex(targetIst.hemiSky), skyAlpha);
-      blendHemiGround.lerp(targetCol.setHex(targetIst.hemiGround), skyAlpha);
-      blendSunLightColor.lerp(targetCol.setHex(targetIst.sunLightColor), skyAlpha);
+        blendNight = THREE.MathUtils.lerp(skyTrans.fromNight, targetIst.nightMix, p);
 
-      const sunPhi = THREE.MathUtils.degToRad(90 - targetIst.sunElevationDeg);
-      const sunTheta = THREE.MathUtils.degToRad(targetIst.sunAzimuthDeg);
+        if (skyTrans.isSweep) {
+          const toNight = skyTrans.goingToNight;
+          const dayT = toNight ? Math.min(1, p * 1.28) : Math.max(0, (p - 0.14) / 0.86);
+          blendDay = THREE.MathUtils.lerp(skyTrans.fromDay, targetIst.dayMix, dayT);
+
+          // Luminous dusk / dawn twilight bloom peaking organically across the horizon
+          const bell = Math.sin(Math.PI * Math.pow(rawP, toNight ? 0.92 : 1.08));
+          const baseSunset = THREE.MathUtils.lerp(skyTrans.fromSunset, targetIst.sunsetMix, p);
+          blendSunset = THREE.MathUtils.clamp(Math.max(baseSunset, Math.pow(bell, 1.15) * 0.92), 0, 1);
+
+          // Choreographed Sun & Moon celestial arcs (Sun dips before Moon rises, or reverse at Dawn)
+          const sunT = toNight
+            ? THREE.MathUtils.smoothstep(rawP, 0.0, 0.72)
+            : THREE.MathUtils.smoothstep(rawP, 0.24, 1.0);
+          const moonT = toNight
+            ? THREE.MathUtils.smoothstep(rawP, 0.34, 1.0)
+            : THREE.MathUtils.smoothstep(rawP, 0.0, 0.66);
+
+          blendSunElev = THREE.MathUtils.lerp(skyTrans.fromSunElev, targetIst.sunElevationDeg, sunT);
+          blendSunAzim = THREE.MathUtils.lerp(skyTrans.fromSunAzim, targetIst.sunAzimuthDeg, sunT);
+          blendMoonElev = THREE.MathUtils.lerp(skyTrans.fromMoonElev, targetIst.moonElevationDeg, moonT);
+          blendMoonAzim = THREE.MathUtils.lerp(skyTrans.fromMoonAzim, targetIst.moonAzimuthDeg, moonT);
+
+          // Lower key shadow angle mid-transition so canyon shadows stretch warmly at twilight
+          const lightDip = Math.sin(Math.PI * p) * 11.5;
+          blendLightElev = Math.max(
+            9,
+            THREE.MathUtils.lerp(skyTrans.fromLightElev, targetIst.lightElevationDeg, p) - lightDip,
+          );
+          blendLightAzim = THREE.MathUtils.lerp(skyTrans.fromLightAzim, targetIst.lightAzimuthDeg, p);
+        } else {
+          blendDay = THREE.MathUtils.lerp(skyTrans.fromDay, targetIst.dayMix, p);
+          blendSunset = THREE.MathUtils.lerp(skyTrans.fromSunset, targetIst.sunsetMix, p);
+          blendSunElev = THREE.MathUtils.lerp(skyTrans.fromSunElev, targetIst.sunElevationDeg, p);
+          blendSunAzim = THREE.MathUtils.lerp(skyTrans.fromSunAzim, targetIst.sunAzimuthDeg, p);
+          blendMoonElev = THREE.MathUtils.lerp(skyTrans.fromMoonElev, targetIst.moonElevationDeg, p);
+          blendMoonAzim = THREE.MathUtils.lerp(skyTrans.fromMoonAzim, targetIst.moonAzimuthDeg, p);
+          blendLightElev = THREE.MathUtils.lerp(skyTrans.fromLightElev, targetIst.lightElevationDeg, p);
+          blendLightAzim = THREE.MathUtils.lerp(skyTrans.fromLightAzim, targetIst.lightAzimuthDeg, p);
+        }
+
+        if (rawP >= 1) {
+          skyTrans.active = false;
+        }
+      } else {
+        const skyAlpha = prefersReduced ? 1 : 1 - Math.exp(-1.8 * dt);
+        blendDay += (targetIst.dayMix - blendDay) * skyAlpha;
+        blendSunset += (targetIst.sunsetMix - blendSunset) * skyAlpha;
+        blendNight += (targetIst.nightMix - blendNight) * skyAlpha;
+        blendSunElev += (targetIst.sunElevationDeg - blendSunElev) * skyAlpha;
+        blendSunAzim += (targetIst.sunAzimuthDeg - blendSunAzim) * skyAlpha;
+        blendMoonElev += (targetIst.moonElevationDeg - blendMoonElev) * skyAlpha;
+        blendMoonAzim += (targetIst.moonAzimuthDeg - blendMoonAzim) * skyAlpha;
+        blendLightElev += (targetIst.lightElevationDeg - blendLightElev) * skyAlpha;
+        blendLightAzim += (targetIst.lightAzimuthDeg - blendLightAzim) * skyAlpha;
+      }
+
+      const livePalette = computeAtmospherePalette(blendDay, blendSunset, blendNight);
+      const colorAlpha = prefersReduced || skyTrans.active ? 1 : 1 - Math.exp(-3.0 * dt);
+      blendFogColor.lerp(targetCol.setHex(livePalette.fogColor), colorAlpha);
+      blendHemiSky.lerp(targetCol.setHex(livePalette.hemiSky), colorAlpha);
+      blendHemiGround.lerp(targetCol.setHex(livePalette.hemiGround), colorAlpha);
+      blendSunLightColor.lerp(targetCol.setHex(livePalette.sunLightColor), colorAlpha);
+      blendRimColor.lerp(targetCol.setHex(livePalette.rimColor), colorAlpha);
+
+      const sunPhi = THREE.MathUtils.degToRad(90 - blendSunElev);
+      const sunTheta = THREE.MathUtils.degToRad(blendSunAzim);
       sunDir.setFromSphericalCoords(1, sunPhi, sunTheta).normalize();
 
-      const moonPhi = THREE.MathUtils.degToRad(90 - targetIst.moonElevationDeg);
-      const moonTheta = THREE.MathUtils.degToRad(targetIst.moonAzimuthDeg);
+      const moonPhi = THREE.MathUtils.degToRad(90 - blendMoonElev);
+      const moonTheta = THREE.MathUtils.degToRad(blendMoonAzim);
       moonDir.setFromSphericalCoords(1, moonPhi, moonTheta).normalize();
 
-      const lightPhi = THREE.MathUtils.degToRad(90 - targetIst.lightElevationDeg);
-      const lightTheta = THREE.MathUtils.degToRad(targetIst.lightAzimuthDeg);
+      const lightPhi = THREE.MathUtils.degToRad(90 - blendLightElev);
+      const lightTheta = THREE.MathUtils.degToRad(blendLightAzim);
       lightDir.setFromSphericalCoords(1, lightPhi, lightTheta).normalize();
 
       skyMat.uniforms.uTime.value = prefersReduced ? 0 : t;
@@ -1235,12 +1367,29 @@ export function SolsticeWorld3D({
 
       fogColor.copy(blendFogColor);
       fog.color.copy(fogColor);
+      fog.density = THREE.MathUtils.lerp(0.0043, 0.0056, blendNight) + blendSunset * 0.0004;
+      renderer.toneMappingExposure =
+        THREE.MathUtils.lerp(1.04, 1.15, blendNight) + blendSunset * 0.04;
 
       hemiLight.color.copy(blendHemiSky);
       hemiLight.groundColor.copy(blendHemiGround);
-      hemiLight.intensity = blendHemiIntensity;
+      hemiLight.intensity = livePalette.hemiIntensity;
       sunLight.color.copy(blendSunLightColor);
-      sunLight.intensity = blendSunIntensity;
+      sunLight.intensity = livePalette.sunLightIntensity;
+      rimWarm.color.copy(blendRimColor);
+      rimWarm.intensity = livePalette.rimIntensity;
+
+      // Nocturnal illumination bloom across architectural galleries, bronze reveals, and valley fireflies
+      const nightGlow = THREE.MathUtils.clamp(blendNight + blendSunset * 0.35, 0, 1);
+      const washIntensity = THREE.MathUtils.lerp(1.1, 3.25, nightGlow);
+      const fillIntensity = THREE.MathUtils.lerp(0.65, 1.35, nightGlow);
+      for (let i = 0; i < pavilions.length; i++) {
+        pavilions[i].galleryWash.intensity = washIntensity;
+        pavilions[i].sculptFill.intensity = fillIntensity;
+      }
+      chronicleFill.intensity = THREE.MathUtils.lerp(1.25, 3.35, nightGlow);
+      chronicleRim.intensity = THREE.MathUtils.lerp(0.85, 2.15, nightGlow);
+      bronzeGlowMat.emissiveIntensity = THREE.MathUtils.lerp(0.04, 0.34, nightGlow);
 
       waterMat.uniforms.uTime.value = prefersReduced ? 0 : t;
       waterMat.uniforms.uSunDir.value.copy(sunDir);
@@ -1253,7 +1402,16 @@ export function SolsticeWorld3D({
 
       terrain.windUniforms.uTime.value = prefersReduced ? 0 : t;
       emberMat.uniforms.uTime.value = prefersReduced ? 0 : t;
-      summitSanctuary.animate(t, dt, prefersReduced, hoveredStopId === CONTACT_STOP.id);
+      emberMat.uniforms.uOpacity.value =
+        THREE.MathUtils.lerp(0.24, 0.88, blendNight) + blendSunset * 0.14;
+      birdMat.opacity = Math.max(0, 1 - THREE.MathUtils.smoothstep(blendNight, 0.25, 0.72));
+      summitSanctuary.animate(
+        t,
+        dt,
+        prefersReduced,
+        hoveredStopId === CONTACT_STOP.id,
+        nightGlow,
+      );
 
       // Nearest Stop Detection for HUD Sync
       let nearestIdx = 0;
@@ -1325,10 +1483,12 @@ export function SolsticeWorld3D({
         pv.sculpture.animate(t, prefersReduced, isHovered);
       }
 
-      // Gliding Canyon Birds along Ridge Sky
-      if (!prefersReduced) {
-        for (let i = 0; i < birds.length; i++) {
-          const b = birds[i];
+      // Gliding Canyon Birds along Ridge Sky (gracefully tuck away once night settles)
+      const birdsVisible = birdMat.opacity > 0.02;
+      for (let i = 0; i < birds.length; i++) {
+        const b = birds[i];
+        b.group.visible = birdsVisible;
+        if (!prefersReduced && birdsVisible) {
           const ang = t * b.speed + b.phase;
           const bx = b.centerX + Math.cos(ang) * b.radius;
           const bz = b.centerZ + Math.sin(ang) * (b.radius * 0.75);
