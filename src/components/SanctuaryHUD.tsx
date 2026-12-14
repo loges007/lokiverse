@@ -100,7 +100,7 @@ export function SanctuaryHUD({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[25rem] bg-gradient-to-t from-[#060911]/95 via-[#060911]/64 to-transparent md:h-[26rem] md:from-[#060911]/90 md:via-[#060911]/56"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[28rem] bg-gradient-to-t from-[#060911]/96 via-[#060911]/74 to-transparent md:h-[26rem] md:from-[#060911]/90 md:via-[#060911]/56"
       />
       <div
         aria-hidden="true"
@@ -204,6 +204,23 @@ export function SanctuaryHUD({
                 <span>{mobileMenuOpen ? 'Close' : 'Menu'}</span>
               </button>
             </div>
+          </div>
+
+          {/* Mobile Status Strip: Live IST Sky Phase & Active Trail Elevation */}
+          <div className="mt-2.5 flex items-center justify-between gap-2 text-[0.75rem] font-medium text-[#cfd5e0]/90 md:hidden">
+            <span className="tabular-figs inline-flex items-center gap-1.5 truncate">
+              {skyState.isNightPrimary ? (
+                <Moon className="h-3.5 w-3.5 shrink-0 text-[#ffd28a]" aria-hidden="true" />
+              ) : (
+                <Sun className="h-3.5 w-3.5 shrink-0 text-[#ffd28a]" aria-hidden="true" />
+              )}
+              <span className="truncate">
+                {skyState.label} · {skyState.phaseName}
+              </span>
+            </span>
+            <span className="tabular-figs shrink-0 font-semibold tracking-[0.04em] text-[#ffd28a]">
+              {activeStop.num} / {String(totalStops - 1).padStart(2, '0')} · {activeStop.elevation}
+            </span>
           </div>
 
           {/* Mobile Expandable Frosted Navigation Drawer */}
@@ -366,7 +383,7 @@ export function SanctuaryHUD({
 
         {/* High-Contrast Scannable Bottom-Left Editorial Copy */}
         <div className="mt-auto flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div key={activeStop.id} className="hud-stage-enter space-y-3.5">
+          <div key={activeStop.id} className="hud-stage-enter w-full space-y-3.5 md:w-auto">
             {hoveredStop && (
               <div className="[text-shadow:none]">
                 <p className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd28a]/35 bg-[#090d16]/72 px-3 py-1 text-[11px] font-medium tracking-[0.015em] text-[#ffd28a] shadow-[0_6px_18px_rgba(4,7,14,0.35)] backdrop-blur-md">
@@ -377,7 +394,7 @@ export function SanctuaryHUD({
             )}
 
             {activeStop.type === 'intro' ? (
-              <div className="pointer-events-none max-w-xl space-y-3.5 text-[#f8f5ee] sm:space-y-4">
+              <div className="pointer-events-none w-full max-w-none space-y-3.5 text-[#f8f5ee] sm:max-w-xl sm:space-y-4">
                 <div className="flex items-center gap-3.5">
                   <img
                     src={PROFILE.portrait}
@@ -408,6 +425,26 @@ export function SanctuaryHUD({
                   made <span className="text-[#ffd28a]">effortless.</span>
                 </h1>
 
+                <p className="text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#e7e2d8] md:hidden">
+                  {PROFILE.statement}
+                </p>
+
+                <dl className="grid grid-cols-3 gap-2 pt-0.5 [text-shadow:none] md:hidden">
+                  {PROFILE.metrics.slice(0, 3).map((m) => (
+                    <div
+                      key={m.label}
+                      className="rounded-xl border border-[#f8f5ee]/12 bg-[#090d16]/62 px-2.5 py-2 backdrop-blur-sm"
+                    >
+                      <dt className="tabular-figs text-[0.875rem] font-bold text-[#ffd28a]">
+                        {m.value}
+                      </dt>
+                      <dd className="mt-0.5 text-[0.6875rem] leading-tight font-medium text-[#cfd5e0]">
+                        {m.label}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+
                 <div className="pointer-events-auto flex flex-wrap items-center gap-x-5 gap-y-3 pt-1 text-[0.875rem] font-semibold tracking-normal sm:pt-1.5 sm:text-[0.8125rem] sm:tracking-[-0.005em]">
                   <button
                     type="button"
@@ -427,7 +464,7 @@ export function SanctuaryHUD({
                 </div>
               </div>
             ) : activeStudy ? (
-              <div className="pointer-events-none max-w-[30rem] space-y-3 text-[#f8f5ee] sm:space-y-3.5">
+              <div className="pointer-events-none w-full max-w-none space-y-3 text-[#f8f5ee] sm:max-w-[30rem] sm:space-y-3.5">
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.11em] sm:gap-2.5 sm:text-[0.6875rem] sm:tracking-[0.15em]">
                     <span className="tabular-figs shrink-0 text-[#ffd28a]">{activeStudy.index}</span>
@@ -440,9 +477,18 @@ export function SanctuaryHUD({
                   </h2>
                 </div>
 
-                <p className="max-w-[34ch] text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:max-w-[42ch] sm:text-[0.975rem] sm:leading-[1.62] sm:tracking-[-0.003em]">
+                <p className="w-full max-w-none text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:max-w-[42ch] sm:text-[0.975rem] sm:leading-[1.62] sm:tracking-[-0.003em]">
                   {activeStudy.shortLine}
                 </p>
+
+                <div className="space-y-1.5 border-l-2 border-[#ffd28a]/55 pl-3 md:hidden">
+                  <p className="text-[0.8125rem] font-semibold leading-snug text-[#ffd28a]">
+                    {activeStudy.affiliation} · {activeStudy.year} — {activeStudy.impact}
+                  </p>
+                  <p className="text-[0.8125rem] leading-[1.5] text-[#cfd5e0]">
+                    {activeStudy.tradeoffShort}
+                  </p>
+                </div>
 
                 <div className="pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-3 pt-1 text-[0.875rem] font-semibold tracking-normal sm:text-[0.8125rem] sm:tracking-[-0.005em]">
                   <button
@@ -485,7 +531,7 @@ export function SanctuaryHUD({
                 </div>
               </div>
             ) : activeStop.type === 'experience' ? (
-              <div className="pointer-events-none max-w-2xl space-y-3 text-[#f8f5ee] sm:space-y-3.5">
+              <div className="pointer-events-none w-full max-w-none space-y-3 text-[#f8f5ee] sm:max-w-2xl sm:space-y-3.5">
                 <div className="space-y-1.5">
                   <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-[#f2ede3] sm:gap-2.5 sm:tracking-[0.15em]">
                     <span className="tabular-figs shrink-0 text-[#ffd28a]">07</span>
@@ -500,9 +546,24 @@ export function SanctuaryHUD({
                   </h2>
                 </div>
 
-                <p className="max-w-[34ch] text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:max-w-[44ch] sm:text-[0.975rem] sm:leading-[1.62] sm:tracking-[-0.003em]">
+                <p className="w-full max-w-none text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:max-w-[44ch] sm:text-[0.975rem] sm:leading-[1.62] sm:tracking-[-0.003em]">
                   {PROFILE.about}
                 </p>
+
+                <ul className="grid gap-1.5 pt-0.5 [text-shadow:none] md:hidden">
+                  <li className="flex items-center justify-between gap-2 rounded-xl border border-[#f8f5ee]/12 bg-[#090d16]/62 px-3 py-2 text-[0.8125rem] backdrop-blur-sm">
+                    <span className="font-semibold text-[#fbf9f4]">Cloudrevel Innovations</span>
+                    <span className="text-[#ffd28a]">UX/UI · 5+ MVPs</span>
+                  </li>
+                  <li className="flex items-center justify-between gap-2 rounded-xl border border-[#f8f5ee]/12 bg-[#090d16]/62 px-3 py-2 text-[0.8125rem] backdrop-blur-sm">
+                    <span className="font-semibold text-[#fbf9f4]">Brain Quest</span>
+                    <span className="text-[#cfd5e0]">+20% Task Completion</span>
+                  </li>
+                  <li className="flex items-center justify-between gap-2 rounded-xl border border-[#f8f5ee]/12 bg-[#090d16]/62 px-3 py-2 text-[0.8125rem] backdrop-blur-sm">
+                    <span className="font-semibold text-[#fbf9f4]">Diggaj Coder</span>
+                    <span className="text-[#cfd5e0]">Star Performer Intern</span>
+                  </li>
+                </ul>
 
                 <div className="pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-3 pt-1 text-[0.875rem] font-semibold tracking-normal sm:text-[0.8125rem] sm:tracking-[-0.005em]">
                   <button
@@ -533,7 +594,7 @@ export function SanctuaryHUD({
                 </div>
               </div>
             ) : (
-              <div className="pointer-events-none max-w-lg space-y-3 text-[#f8f5ee] sm:space-y-3.5">
+              <div className="pointer-events-none w-full max-w-none space-y-3 text-[#f8f5ee] sm:max-w-lg sm:space-y-3.5">
                 <div className="space-y-1.5">
                   <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-[#f2ede3] sm:gap-2.5 sm:tracking-[0.15em]">
                     <span className="tabular-figs shrink-0 text-[#ffd28a]">08</span>
@@ -546,10 +607,26 @@ export function SanctuaryHUD({
                   </h2>
                 </div>
 
-                <p className="max-w-[34ch] text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:max-w-[44ch] sm:text-[0.975rem] sm:leading-[1.62] sm:tracking-[-0.003em]">
+                <p className="w-full max-w-none text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:max-w-[44ch] sm:text-[0.975rem] sm:leading-[1.62] sm:tracking-[-0.003em]">
                   {PROFILE.experience} in {PROFILE.focusCategories} · {PROFILE.location} — open to UX
                   &amp; Product Designer roles. Always happy to trade notes or build what comes next.
                 </p>
+
+                <div className="pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem] font-medium text-[#cfd5e0] md:hidden">
+                  <span className="tabular-figs text-[#f8f5ee]">{PROFILE.phone}</span>
+                  {PROFILE.socials.map((s) => (
+                    <a
+                      key={s.label}
+                      href={s.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-0.5 text-[#ffd28a] underline decoration-[#ffd28a]/40 underline-offset-[4px]"
+                    >
+                      <span>{s.label}</span>
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
 
                 <div className="pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-3 pt-1 text-[0.875rem] font-semibold tracking-normal sm:text-[0.8125rem] sm:tracking-[-0.005em]">
                   <a
