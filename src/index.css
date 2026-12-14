@@ -43,30 +43,49 @@
     text-wrap: balance;
     font-kerning: normal;
     font-variant-ligatures: contextual;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.014em;
     word-spacing: 0;
   }
 
   p {
     text-wrap: pretty;
-    letter-spacing: -0.003em;
+    letter-spacing: 0;
+    overflow-wrap: break-word;
   }
 }
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.026em;
+  letter-spacing: -0.016em;
   word-spacing: 0;
 }
 
 .text-hero-display {
-  font-size: clamp(2rem, 1.45rem + 2.55vw, 3.85rem);
-  line-height: 1.04;
+  font-size: clamp(2.125rem, 1.4rem + 2.75vw, 3.85rem);
+  line-height: 1.08;
 }
 
 .text-stop-display {
-  font-size: clamp(1.85rem, 1.3rem + 2.2vw, 3.35rem);
-  line-height: 1.04;
+  font-size: clamp(1.9rem, 1.28rem + 2.35vw, 3.35rem);
+  line-height: 1.08;
+}
+
+@media (min-width: 640px) {
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.02em;
+  }
+
+  .font-display {
+    letter-spacing: -0.024em;
+  }
+
+  .text-hero-display,
+  .text-stop-display {
+    line-height: 1.04;
+  }
 }
 
 @media (max-height: 620px) {
