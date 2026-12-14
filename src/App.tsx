@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { CASE_STUDIES, PROFILE, type CaseStudy } from './data/portfolio';
+import { getIndianTimelineState, type SkyMode } from './three/worldShaders';
 import { Preloader } from './components/Preloader';
 import {
   SolsticeWorld3D,
@@ -20,6 +21,17 @@ export function App() {
   const [hoveredStop, setHoveredStop] = useState<SanctuaryStop | null>(null);
   const [activeStudy, setActiveStudy] = useState<CaseStudy | null>(null);
   const [profileTab, setProfileTab] = useState<ProfileModalTab | null>(null);
+  const [skyMode, setSkyMode] = useState<SkyMode>('auto');
+
+  const handleToggleSkyMode = useCallback(() => {
+    setSkyMode((prev) => {
+      if (prev === 'auto') {
+        const live = getIndianTimelineState(new Date(), 'auto');
+        return live.isNightPrimary ? 'day' : 'night';
+      }
+      return 'auto';
+    });
+  }, []);
 
   const bridgeRef = useRef<SanctuaryBridge | null>(null);
   const preloadedUrlsRef = useRef<Set<string>>(new Set());
@@ -102,6 +114,7 @@ export function App() {
           <SolsticeWorld3D
             ready={loaderDone}
             modalOpen={modalOpen}
+            skyMode={skyMode}
             onActiveStopChange={handleActiveStopChange}
             onHoverStopChange={setHoveredStop}
             onSelectStudy={setActiveStudy}
@@ -113,6 +126,8 @@ export function App() {
             activeStop={activeStop}
             activeIndex={activeIndex}
             hoveredStop={hoveredStop}
+            skyMode={skyMode}
+            onToggleSkyMode={handleToggleSkyMode}
             onGoToStop={handleGoToStop}
             onOpenStudy={setActiveStudy}
             onOpenProfileModal={setProfileTab}

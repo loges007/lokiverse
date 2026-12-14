@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 
+export type SkyMode = 'auto' | 'night' | 'day';
+
 export interface IndianTimelineState {
   hourDecimal: number;
   label: string;
@@ -27,7 +29,10 @@ export interface IndianTimelineState {
  * Sun (dawn through golden sunset) or the visible Moon (blue hour twilight through midnight night)
  * cleanly inside the alpine valley sky arc while adapting sky, water, fog, and directional key lighting.
  */
-export function getIndianTimelineState(date = new Date()): IndianTimelineState {
+export function getIndianTimelineState(
+  date = new Date(),
+  mode: SkyMode = 'auto',
+): IndianTimelineState {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kolkata',
     hour: '2-digit',
@@ -45,7 +50,43 @@ export function getIndianTimelineState(date = new Date()): IndianTimelineState {
   let sunsetMix = 0;
   let nightMix = 0;
 
-  if (h >= 5.25 && h < 7.25) {
+  // Visible Sun Trajectory: rises East (158 deg) at 05:25 IST, arches cleanly above peaks, sets West (194 deg) by 18:38 IST
+  let sunElevationDeg = -10;
+  let sunAzimuthDeg = 180;
+  if (h >= 5.4 && h <= 18.65) {
+    const sunProg = THREE.MathUtils.clamp((h - 5.4) / (18.65 - 5.4), 0, 1);
+    sunElevationDeg = -1.0 + Math.pow(Math.sin(sunProg * Math.PI), 0.72) * 17.5;
+    sunAzimuthDeg = THREE.MathUtils.lerp(158, 194, sunProg);
+  }
+
+  // Visible Moon Trajectory: strictly nocturnal (rises East after sunset ~18:30 IST, sets West ~05:45 IST)
+  const moonWrapH = h >= 18.5 ? h - 18.5 : h <= 5.75 ? h + 5.5 : -1;
+  let moonElevationDeg = -10;
+  let moonAzimuthDeg = 172;
+  if (moonWrapH >= 0) {
+    const moonSpan = 11.25; // 18:30 IST through midnight to 05:45 IST
+    const moonProg = THREE.MathUtils.clamp(moonWrapH / moonSpan, 0, 1);
+    moonElevationDeg = -1.2 + Math.pow(Math.sin(moonProg * Math.PI), 0.72) * 16.8;
+    moonAzimuthDeg = THREE.MathUtils.lerp(160, 194, moonProg);
+  }
+
+  if (mode === 'night') {
+    phaseName = 'Night Mode';
+    dayMix = 0;
+    sunsetMix = 0;
+    nightMix = 1;
+    sunElevationDeg = -10;
+    moonElevationDeg = 12.8;
+    moonAzimuthDeg = 176;
+  } else if (mode === 'day') {
+    phaseName = 'Daylight Sun';
+    dayMix = 1;
+    sunsetMix = 0;
+    nightMix = 0;
+    sunElevationDeg = 14.5;
+    sunAzimuthDeg = 178;
+    moonElevationDeg = -10;
+  } else if (h >= 5.25 && h < 7.25) {
     phaseName = 'Sunrise';
     const k = (h - 5.25) / 2.0;
     sunsetMix = Math.sin(k * Math.PI) * 0.92;
@@ -71,26 +112,6 @@ export function getIndianTimelineState(date = new Date()): IndianTimelineState {
   } else {
     phaseName = 'Moonlight';
     nightMix = 1;
-  }
-
-  // Visible Sun Trajectory: rises East (158 deg) at 05:25 IST, arches cleanly above peaks, sets West (194 deg) by 18:38 IST
-  let sunElevationDeg = -10;
-  let sunAzimuthDeg = 180;
-  if (h >= 5.4 && h <= 18.65) {
-    const sunProg = THREE.MathUtils.clamp((h - 5.4) / (18.65 - 5.4), 0, 1);
-    sunElevationDeg = -1.0 + Math.pow(Math.sin(sunProg * Math.PI), 0.72) * 17.5;
-    sunAzimuthDeg = THREE.MathUtils.lerp(158, 194, sunProg);
-  }
-
-  // Visible Moon Trajectory: strictly nocturnal (rises East after sunset ~18:30 IST, sets West ~05:45 IST)
-  const moonWrapH = h >= 18.5 ? h - 18.5 : h <= 5.75 ? h + 5.5 : -1;
-  let moonElevationDeg = -10;
-  let moonAzimuthDeg = 172;
-  if (moonWrapH >= 0) {
-    const moonSpan = 11.25; // 18:30 IST through midnight to 05:45 IST
-    const moonProg = THREE.MathUtils.clamp(moonWrapH / moonSpan, 0, 1);
-    moonElevationDeg = -1.2 + Math.pow(Math.sin(moonProg * Math.PI), 0.72) * 16.8;
-    moonAzimuthDeg = THREE.MathUtils.lerp(160, 194, moonProg);
   }
 
   const isNightPrimary = nightMix > 0.55;

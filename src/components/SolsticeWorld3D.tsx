@@ -7,6 +7,7 @@ import {
   createFjordWaterMaterial,
   createSoftGlowParticlesMaterial,
   getIndianTimelineState,
+  type SkyMode,
 } from '../three/worldShaders';
 import { buildProjectSculpture, type SculptureHandle } from '../three/projectSculptures';
 import { buildStylizedLogeswarCharacter } from '../three/stylizedDesigner';
@@ -122,6 +123,7 @@ export interface SanctuaryBridge {
 interface SolsticeWorld3DProps {
   ready: boolean;
   modalOpen: boolean;
+  skyMode: SkyMode;
   onActiveStopChange: (stop: SanctuaryStop, index: number) => void;
   onHoverStopChange?: (stop: SanctuaryStop | null) => void;
   onFireStoked?: () => void;
@@ -135,6 +137,7 @@ const WORLD_UP = new THREE.Vector3(0, 1, 0);
 export function SolsticeWorld3D({
   ready,
   modalOpen,
+  skyMode,
   onActiveStopChange,
   onHoverStopChange,
   onFireStoked,
@@ -145,6 +148,7 @@ export function SolsticeWorld3D({
   const mountRef = useRef<HTMLDivElement | null>(null);
   const modalOpenRef = useRef(modalOpen);
   const readyRef = useRef(ready);
+  const skyModeRef = useRef<SkyMode>(skyMode);
   const callbacksRef = useRef({
     onActiveStopChange,
     onHoverStopChange,
@@ -160,6 +164,10 @@ export function SolsticeWorld3D({
   useEffect(() => {
     readyRef.current = ready;
   }, [ready]);
+
+  useEffect(() => {
+    skyModeRef.current = skyMode;
+  }, [skyMode]);
 
   useEffect(() => {
     callbacksRef.current = {
@@ -956,8 +964,20 @@ export function SolsticeWorld3D({
     const sunDir = new THREE.Vector3();
     const moonDir = new THREE.Vector3();
     const lightDir = new THREE.Vector3();
-    let istState = getIndianTimelineState(new Date());
-    let lastIstCheck = -2000;
+    let activeSkyMode: SkyMode = skyModeRef.current;
+    let targetIst = getIndianTimelineState(new Date(), activeSkyMode);
+    let lastIstCheck = performance.now();
+
+    let blendDay = targetIst.dayMix;
+    let blendSunset = targetIst.sunsetMix;
+    let blendNight = targetIst.nightMix;
+    let blendHemiIntensity = targetIst.hemiIntensity;
+    let blendSunIntensity = targetIst.sunLightIntensity;
+    const blendFogColor = new THREE.Color(targetIst.fogColor);
+    const blendHemiSky = new THREE.Color(targetIst.hemiSky);
+    const blendHemiGround = new THREE.Color(targetIst.hemiGround);
+    const blendSunLightColor = new THREE.Color(targetIst.sunLightColor);
+    const targetCol = new THREE.Color();
 
     let rafId = 0;
     const start = performance.now();
@@ -996,47 +1016,60 @@ export function SolsticeWorld3D({
         smoothMY += (mouseNY - smoothMY) * pointerAlpha;
       }
 
-      // Poll live Indian Standard Time every 2 seconds
-      if (now - lastIstCheck > 2000) {
-        istState = getIndianTimelineState(new Date());
+      // Poll live Indian Standard Time every 2 seconds, or immediately on manual Night/Day toggle
+      if (skyModeRef.current !== activeSkyMode || now - lastIstCheck > 2000) {
+        activeSkyMode = skyModeRef.current;
+        targetIst = getIndianTimelineState(new Date(), activeSkyMode);
         lastIstCheck = now;
       }
 
-      const sunPhi = THREE.MathUtils.degToRad(90 - istState.sunElevationDeg);
-      const sunTheta = THREE.MathUtils.degToRad(istState.sunAzimuthDeg);
+      const skyAlpha = prefersReduced ? 1 : 1 - Math.exp(-3.8 * dt);
+      blendDay += (targetIst.dayMix - blendDay) * skyAlpha;
+      blendSunset += (targetIst.sunsetMix - blendSunset) * skyAlpha;
+      blendNight += (targetIst.nightMix - blendNight) * skyAlpha;
+      blendHemiIntensity += (targetIst.hemiIntensity - blendHemiIntensity) * skyAlpha;
+      blendSunIntensity += (targetIst.sunLightIntensity - blendSunIntensity) * skyAlpha;
+
+      blendFogColor.lerp(targetCol.setHex(targetIst.fogColor), skyAlpha);
+      blendHemiSky.lerp(targetCol.setHex(targetIst.hemiSky), skyAlpha);
+      blendHemiGround.lerp(targetCol.setHex(targetIst.hemiGround), skyAlpha);
+      blendSunLightColor.lerp(targetCol.setHex(targetIst.sunLightColor), skyAlpha);
+
+      const sunPhi = THREE.MathUtils.degToRad(90 - targetIst.sunElevationDeg);
+      const sunTheta = THREE.MathUtils.degToRad(targetIst.sunAzimuthDeg);
       sunDir.setFromSphericalCoords(1, sunPhi, sunTheta).normalize();
 
-      const moonPhi = THREE.MathUtils.degToRad(90 - istState.moonElevationDeg);
-      const moonTheta = THREE.MathUtils.degToRad(istState.moonAzimuthDeg);
+      const moonPhi = THREE.MathUtils.degToRad(90 - targetIst.moonElevationDeg);
+      const moonTheta = THREE.MathUtils.degToRad(targetIst.moonAzimuthDeg);
       moonDir.setFromSphericalCoords(1, moonPhi, moonTheta).normalize();
 
-      const lightPhi = THREE.MathUtils.degToRad(90 - istState.lightElevationDeg);
-      const lightTheta = THREE.MathUtils.degToRad(istState.lightAzimuthDeg);
+      const lightPhi = THREE.MathUtils.degToRad(90 - targetIst.lightElevationDeg);
+      const lightTheta = THREE.MathUtils.degToRad(targetIst.lightAzimuthDeg);
       lightDir.setFromSphericalCoords(1, lightPhi, lightTheta).normalize();
 
       skyMat.uniforms.uTime.value = prefersReduced ? 0 : t;
-      skyMat.uniforms.uDay.value = istState.dayMix;
-      skyMat.uniforms.uSunset.value = istState.sunsetMix;
-      skyMat.uniforms.uNight.value = istState.nightMix;
+      skyMat.uniforms.uDay.value = blendDay;
+      skyMat.uniforms.uSunset.value = blendSunset;
+      skyMat.uniforms.uNight.value = blendNight;
       skyMat.uniforms.uSunDir.value.copy(sunDir);
       skyMat.uniforms.uMoonDir.value.copy(moonDir);
 
-      fogColor.setHex(istState.fogColor);
+      fogColor.copy(blendFogColor);
       fog.color.copy(fogColor);
 
-      hemiLight.color.setHex(istState.hemiSky);
-      hemiLight.groundColor.setHex(istState.hemiGround);
-      hemiLight.intensity = istState.hemiIntensity;
-      sunLight.color.setHex(istState.sunLightColor);
-      sunLight.intensity = istState.sunLightIntensity;
+      hemiLight.color.copy(blendHemiSky);
+      hemiLight.groundColor.copy(blendHemiGround);
+      hemiLight.intensity = blendHemiIntensity;
+      sunLight.color.copy(blendSunLightColor);
+      sunLight.intensity = blendSunIntensity;
 
       waterMat.uniforms.uTime.value = prefersReduced ? 0 : t;
       waterMat.uniforms.uSunDir.value.copy(sunDir);
       waterMat.uniforms.uMoonDir.value.copy(moonDir);
       waterMat.uniforms.uCameraPos.value.copy(camera.position);
-      waterMat.uniforms.uDay.value = istState.dayMix;
-      waterMat.uniforms.uSunset.value = istState.sunsetMix;
-      waterMat.uniforms.uNight.value = istState.nightMix;
+      waterMat.uniforms.uDay.value = blendDay;
+      waterMat.uniforms.uSunset.value = blendSunset;
+      waterMat.uniforms.uNight.value = blendNight;
       waterMat.uniforms.uFogColor.value.copy(fogColor);
 
       emberMat.uniforms.uTime.value = prefersReduced ? 0 : t;

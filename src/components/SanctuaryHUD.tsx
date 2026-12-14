@@ -13,13 +13,15 @@ import {
   X,
 } from 'lucide-react';
 import { CASE_STUDIES, PROFILE, type CaseStudy } from '../data/portfolio';
-import { getIndianTimelineState } from '../three/worldShaders';
+import { getIndianTimelineState, type SkyMode } from '../three/worldShaders';
 import { SANCTUARY_STOPS, type SanctuaryStop } from './SolsticeWorld3D';
 
 interface SanctuaryHUDProps {
   activeStop: SanctuaryStop;
   activeIndex: number;
   hoveredStop: SanctuaryStop | null;
+  skyMode: SkyMode;
+  onToggleSkyMode: () => void;
   onGoToStop: (idx: number) => void;
   onOpenStudy: (study: CaseStudy) => void;
   onOpenProfileModal: (tab: 'experience' | 'contact') => void;
@@ -29,21 +31,24 @@ export function SanctuaryHUD({
   activeStop,
   activeIndex,
   hoveredStop,
+  skyMode,
+  onToggleSkyMode,
   onGoToStop,
   onOpenStudy,
   onOpenProfileModal,
 }: SanctuaryHUDProps) {
   const [copied, setCopied] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [skyState, setSkyState] = useState(() => getIndianTimelineState(new Date()));
+  const [nowTick, setNowTick] = useState(() => new Date());
 
   useEffect(() => {
-    setSkyState(getIndianTimelineState(new Date()));
     const id = window.setInterval(() => {
-      setSkyState(getIndianTimelineState(new Date()));
+      setNowTick(new Date());
     }, 15000);
     return () => window.clearInterval(id);
   }, []);
+
+  const skyState = getIndianTimelineState(nowTick, skyMode);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -122,13 +127,17 @@ export function SanctuaryHUD({
               >
                 Logeswar S
               </button>
-              <div
-                aria-label={`Live Indian Standard Time: ${skyState.label}, ${skyState.phaseName}`}
-                className="tabular-figs hidden items-center gap-1.5 whitespace-nowrap text-xs font-medium tracking-normal text-[#f2ede3]/85 md:inline-flex"
+              <button
+                type="button"
+                onClick={onToggleSkyMode}
+                aria-pressed={skyMode !== 'auto'}
+                aria-label={
+                  skyState.isNightPrimary
+                    ? `Currently ${skyState.phaseName}. Switch to Daylight`
+                    : `Currently ${skyState.label} ${skyState.phaseName}. Switch to Night Mode`
+                }
+                className="tabular-figs hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-[#f8f5ee]/16 bg-[#090d16]/52 px-3 py-1.5 text-xs font-medium tracking-normal text-[#f2ede3]/90 shadow-[0_6px_18px_rgba(4,7,14,0.28)] backdrop-blur-md transition-colors hover:border-[#ffd28a]/65 hover:text-[#fbf9f4] [text-shadow:none] md:inline-flex"
               >
-                <span className="text-[#f8f5ee]/40" aria-hidden="true">
-                  ·
-                </span>
                 {skyState.isNightPrimary ? (
                   <Moon className="h-3.5 w-3.5 shrink-0 text-[#ffd28a]" aria-hidden="true" />
                 ) : (
@@ -137,7 +146,13 @@ export function SanctuaryHUD({
                 <span>
                   {skyState.label} · {skyState.phaseName}
                 </span>
-              </div>
+                <span className="text-[#f8f5ee]/35" aria-hidden="true">
+                  |
+                </span>
+                <span className="font-semibold text-[#ffd28a]">
+                  {skyState.isNightPrimary ? 'Day' : 'Night'}
+                </span>
+              </button>
             </div>
 
             {/* Desktop Pill Nav */}
@@ -177,8 +192,21 @@ export function SanctuaryHUD({
               </a>
             </nav>
 
-            {/* Mobile Single-Row Pill (Resume + Hamburger Menu) */}
-            <div className="pointer-events-auto inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-[#f8f5ee]/16 bg-[#090d16]/76 p-0.5 pl-3.5 text-[0.8125rem] font-semibold tracking-normal text-[#f8f5ee] shadow-[0_8px_24px_rgba(4,7,14,0.38)] backdrop-blur-md [text-shadow:none] md:hidden">
+            {/* Mobile Single-Row Pill (Sky Mode Toggle + Resume + Hamburger Menu) */}
+            <div className="pointer-events-auto inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-[#f8f5ee]/16 bg-[#090d16]/76 p-0.5 pl-1 text-[0.8125rem] font-semibold tracking-normal text-[#f8f5ee] shadow-[0_8px_24px_rgba(4,7,14,0.38)] backdrop-blur-md [text-shadow:none] md:hidden">
+              <button
+                type="button"
+                onClick={onToggleSkyMode}
+                aria-pressed={skyMode !== 'auto'}
+                aria-label={skyState.isNightPrimary ? 'Switch to Daylight' : 'Switch to Night Mode'}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#f8f5ee]/10 text-[#ffd28a] transition-colors hover:bg-[#f8f5ee]/20"
+              >
+                {skyState.isNightPrimary ? (
+                  <Sun className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Moon className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
               <a
                 href={PROFILE.resumeLocal}
                 target="_blank"
@@ -219,15 +247,25 @@ export function SanctuaryHUD({
                 aria-label="Mobile navigation"
                 className="pointer-events-auto relative z-40 mt-2.5 rounded-2xl border border-[#f8f5ee]/16 bg-[#090d16]/94 p-4 text-[#f8f5ee] shadow-2xl backdrop-blur-xl md:hidden"
               >
-                <div className="flex items-center justify-between border-b border-[#f8f5ee]/12 pb-3 text-[0.8125rem] text-[#cfd5e0]">
-                  <span className="tabular-figs inline-flex items-center gap-1.5 font-medium">
+                <div className="flex items-center justify-between gap-2 border-b border-[#f8f5ee]/12 pb-3 text-[0.8125rem] text-[#cfd5e0]">
+                  <button
+                    type="button"
+                    onClick={onToggleSkyMode}
+                    aria-pressed={skyMode !== 'auto'}
+                    className="tabular-figs inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#f8f5ee]/16 bg-[#f8f5ee]/8 px-3 py-1 font-medium text-[#f8f5ee] active:bg-[#ffd28a] active:text-[#0a0c10]"
+                  >
                     {skyState.isNightPrimary ? (
                       <Moon className="h-3.5 w-3.5 text-[#ffd28a]" aria-hidden="true" />
                     ) : (
                       <Sun className="h-3.5 w-3.5 text-[#ffd28a]" aria-hidden="true" />
                     )}
-                    {skyState.label} · {skyState.phaseName}
-                  </span>
+                    <span>
+                      {skyState.label} · {skyState.phaseName}
+                    </span>
+                    <span className="text-[0.75rem] font-semibold text-[#ffd28a]">
+                      ({skyState.isNightPrimary ? 'Day' : 'Night'})
+                    </span>
+                  </button>
                   <span className="text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-[#ffd28a]">
                     {activeStop.elevation}
                   </span>
