@@ -7,6 +7,7 @@ import {
   createFjordWaterMaterial,
   createSoftGlowParticlesMaterial,
   getIndianTimelineState,
+  triggerWaterRipple,
   type SkyMode,
 } from '../three/worldShaders';
 import { buildProjectSculpture, type SculptureHandle } from '../three/projectSculptures';
@@ -118,6 +119,7 @@ const CONTACT_STOP = SANCTUARY_STOPS.find((s) => s.type === 'contact')!;
 export interface SanctuaryBridge {
   goToStopIndex: (idx: number) => void;
   stokeWatchfire: () => void;
+  pulseCove: () => void;
 }
 
 interface SolsticeWorld3DProps {
@@ -468,8 +470,89 @@ export function SolsticeWorld3D({
       gate.add(soffitGlow);
     });
 
-    // 6. Topic + Environment Symbolic 3D Sculptural Landmarks (Clear of Causeway Path)
+    // 5b. Base Cove Interactive Brass Wayfinder Beacon Rising Out of Fjord Water
     const clickTargets: THREE.Object3D[] = [];
+    const basePose = getCameraPoseAt(SANCTUARY_STOPS[0].u);
+    const beaconPos = basePose.pt
+      .clone()
+      .addScaledVector(basePose.t, 4.6)
+      .addScaledVector(basePose.right, 4.4);
+    beaconPos.y = -0.35;
+
+    const baseBeaconGroup = new THREE.Group();
+    baseBeaconGroup.position.copy(beaconPos);
+    scene.add(baseBeaconGroup);
+
+    const beaconPier = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.62, 0.92, 10.5, 10)),
+      darkBasaltMat,
+    );
+    beaconPier.position.y = -4.55;
+    beaconPier.castShadow = true;
+    beaconPier.receiveShadow = true;
+    baseBeaconGroup.add(beaconPier);
+
+    const beaconCollar = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.84, 0.94, 0.28, 20)),
+      travertineMat,
+    );
+    beaconCollar.position.y = 0.72;
+    beaconCollar.castShadow = true;
+    beaconCollar.receiveShadow = true;
+    baseBeaconGroup.add(beaconCollar);
+
+    const beaconSpire = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.13, 0.34, 1.55, 14)),
+      bronzeGlowMat,
+    );
+    beaconSpire.position.y = 1.62;
+    beaconSpire.castShadow = true;
+    baseBeaconGroup.add(beaconSpire);
+
+    const beaconGimbalOuter = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(0.72, 0.032, 10, 40)),
+      bronzeGlowMat,
+    );
+    beaconGimbalOuter.position.y = 2.85;
+    baseBeaconGroup.add(beaconGimbalOuter);
+
+    const beaconGimbalInner = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(0.5, 0.024, 10, 32)),
+      travertineMat,
+    );
+    beaconGimbalInner.position.y = 2.85;
+    baseBeaconGroup.add(beaconGimbalInner);
+
+    const beaconCoreMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: 0xffd28a,
+        emissive: 0xffa64d,
+        emissiveIntensity: 1.45,
+        roughness: 0.2,
+        metalness: 0.35,
+      }),
+    );
+    const beaconCore = new THREE.Mesh(
+      trackGeo(new THREE.OctahedronGeometry(0.22, 0)),
+      beaconCoreMat,
+    );
+    beaconCore.position.y = 2.85;
+    baseBeaconGroup.add(beaconCore);
+
+    const beaconWash = new THREE.PointLight(0xffcf88, 2.2, 12, 1.5);
+    beaconWash.position.set(0, 2.95, 0);
+    baseBeaconGroup.add(beaconWash);
+
+    baseBeaconGroup.traverse((child) => {
+      if ((child as THREE.Mesh).isMesh) {
+        child.userData = { stop: SANCTUARY_STOPS[0], isBeacon: true };
+        clickTargets.push(child);
+      }
+    });
+
+    let beaconBoost = 0;
+
+    // 6. Topic + Environment Symbolic 3D Sculptural Landmarks (Clear of Causeway Path)
     const plazaGeo = trackGeo(new THREE.CylinderGeometry(pavRadius, pavRadius * 0.88, 0.65, 44));
     const plinthBaseGeo = trackGeo(new THREE.CylinderGeometry(1.75, 2.02, 0.42, 24));
 
@@ -751,7 +834,7 @@ export function SolsticeWorld3D({
       });
     }
 
-    // 10. Scroll, Keyboard, Touch & Hover/Click Spline Navigation
+    // 10. Scroll, Keyboard, Touch, Water Ripples & Drag-to-Look Navigation
     let targetU = SANCTUARY_STOPS[0].u;
     let currentU = targetU;
     let touchVelocityU = 0;
@@ -759,6 +842,16 @@ export function SolsticeWorld3D({
     let mouseNY = 0;
     let smoothMX = 0;
     let smoothMY = 0;
+    let targetDragX = 0;
+    let targetDragY = 0;
+    let dragLookX = 0;
+    let dragLookY = 0;
+    let isPointerDragging = false;
+    let prevPointerX = 0;
+    let prevPointerY = 0;
+    let pointerDragDist = 0;
+    let lastWaterMoveRipple = 0;
+    let elapsedSec = 0;
     let activeIdx = 0;
     let hoveredStudyIndex: number | null = null;
 
@@ -775,6 +868,11 @@ export function SolsticeWorld3D({
       stokeWatchfire: () => {
         summitSanctuary.stokeFire();
       },
+      pulseCove: () => {
+        beaconBoost = 1.5;
+        triggerWaterRipple(waterMat, beaconPos.x, beaconPos.z, elapsedSec, 1.25);
+        triggerWaterRipple(waterMat, beaconPos.x - 2.6, beaconPos.z + 2.0, elapsedSec, 1.0);
+      },
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -786,25 +884,36 @@ export function SolsticeWorld3D({
       targetU = THREE.MathUtils.clamp(targetU + clampedDelta * 0.000125, 0.015, 0.975);
     };
 
+    let touchStartX = 0;
     let touchStartY = 0;
     let lastTouchTime = 0;
     let touchActive = false;
+    let touchDragDist = 0;
     const onTouchStart = (e: TouchEvent) => {
       if (modalOpenRef.current || !readyRef.current || e.touches.length === 0) return;
       touchActive = true;
       touchVelocityU = 0;
+      touchDragDist = 0;
+      touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
       lastTouchTime = performance.now();
     };
     const onTouchMove = (e: TouchEvent) => {
       if (modalOpenRef.current || !readyRef.current || e.touches.length === 0) return;
       const nowTouch = performance.now();
+      const touchX = e.touches[0].clientX;
       const touchY = e.touches[0].clientY;
+      const dx = touchX - touchStartX;
       const dy = touchStartY - touchY;
+      touchStartX = touchX;
       touchStartY = touchY;
+      touchDragDist += Math.hypot(dx, dy);
 
       const dtTouch = Math.max((nowTouch - lastTouchTime) * 0.001, 0.004);
       lastTouchTime = nowTouch;
+
+      // Horizontal pan lets mobile visitors peek subtly left/right across the fjord cove
+      targetDragX = THREE.MathUtils.clamp(targetDragX - dx * 0.0065, -2.0, 2.0);
 
       // Balanced touch scaling: ~1.4-1.5 comfortable swipes advance 1 trail stop cleanly
       const pxToU = Math.max(0.00042, 0.36 / Math.max(viewportH, 520));
@@ -873,7 +982,7 @@ export function SolsticeWorld3D({
 
     const getActiveInteractiveHit = () => {
       const currentStop = SANCTUARY_STOPS[activeIdx];
-      if (!currentStop || currentStop.type === 'intro') return null;
+      if (!currentStop) return null;
 
       raycaster.setFromCamera(pointerNDC, camera);
       const hits = raycaster.intersectObjects(clickTargets, false);
@@ -885,7 +994,21 @@ export function SolsticeWorld3D({
       return {
         stop: hitStop,
         isHearth: Boolean(hit.object.userData.isHearth),
+        isBeacon: Boolean(hit.object.userData.isBeacon),
       };
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' || isCoarsePointer || modalOpenRef.current || !readyRef.current) return;
+      isPointerDragging = true;
+      prevPointerX = e.clientX;
+      prevPointerY = e.clientY;
+      pointerDragDist = 0;
+    };
+
+    const onPointerUp = () => {
+      if (isPointerDragging) domEl.style.cursor = 'default';
+      isPointerDragging = false;
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -895,6 +1018,20 @@ export function SolsticeWorld3D({
       pointerNDC.y = -((e.clientY - r.top) / Math.max(r.height, 1)) * 2 + 1;
       mouseNX = pointerNDC.x;
       mouseNY = pointerNDC.y;
+
+      if (isPointerDragging && !modalOpenRef.current && readyRef.current) {
+        const dx = e.clientX - prevPointerX;
+        const dy = e.clientY - prevPointerY;
+        prevPointerX = e.clientX;
+        prevPointerY = e.clientY;
+        pointerDragDist += Math.hypot(dx, dy);
+        if (pointerDragDist > 4) {
+          domEl.style.cursor = 'grabbing';
+          targetDragX = THREE.MathUtils.clamp(targetDragX - dx * 0.0085, -2.4, 2.4);
+          targetDragY = THREE.MathUtils.clamp(targetDragY + dy * 0.0045, -0.95, 0.95);
+          return;
+        }
+      }
 
       if (!modalOpenRef.current) {
         const hitInfo = getActiveInteractiveHit();
@@ -912,19 +1049,46 @@ export function SolsticeWorld3D({
             hoveredStopId = null;
             callbacksRef.current.onHoverStopChange?.(null);
           }
+          if (activeIdx === 0 && readyRef.current) {
+            const nowMs = performance.now();
+            if (nowMs - lastWaterMoveRipple > 240) {
+              raycaster.setFromCamera(pointerNDC, camera);
+              const wHits = raycaster.intersectObject(waterPlane, false);
+              if (wHits.length > 0 && wHits[0].distance < 85) {
+                triggerWaterRipple(waterMat, wHits[0].point.x, wHits[0].point.z, elapsedSec, 0.38);
+                lastWaterMoveRipple = nowMs;
+              }
+            }
+          }
         }
       }
     };
 
     const onClick = (e: MouseEvent) => {
       if (modalOpenRef.current || !readyRef.current) return;
+      if (pointerDragDist > 6 || touchDragDist > 10) {
+        pointerDragDist = 0;
+        touchDragDist = 0;
+        return;
+      }
       const r = domEl.getBoundingClientRect();
       pointerNDC.x = ((e.clientX - r.left) / Math.max(r.width, 1)) * 2 - 1;
       pointerNDC.y = -((e.clientY - r.top) / Math.max(r.height, 1)) * 2 + 1;
       const hitInfo = getActiveInteractiveHit();
-      if (!hitInfo) return;
+      if (!hitInfo) {
+        raycaster.setFromCamera(pointerNDC, camera);
+        const wHits = raycaster.intersectObject(waterPlane, false);
+        if (wHits.length > 0 && wHits[0].distance < 110) {
+          triggerWaterRipple(waterMat, wHits[0].point.x, wHits[0].point.z, elapsedSec, 1.15);
+        }
+        return;
+      }
       const st = hitInfo.stop;
-      if (st.type === 'project' && st.studyIndex !== undefined) {
+      if (hitInfo.isBeacon) {
+        beaconBoost = 1.65;
+        triggerWaterRipple(waterMat, beaconPos.x, beaconPos.z, elapsedSec, 1.3);
+        bridgeRef.current?.goToStopIndex(1);
+      } else if (st.type === 'project' && st.studyIndex !== undefined) {
         callbacksRef.current.onSelectStudy(CASE_STUDIES[st.studyIndex]);
       } else if (st.type === 'experience') {
         callbacksRef.current.onSelectSpecialStop('experience');
@@ -943,6 +1107,8 @@ export function SolsticeWorld3D({
     domEl.addEventListener('touchmove', onTouchMove, { passive: true });
     domEl.addEventListener('touchend', onTouchEnd, { passive: true });
     domEl.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    domEl.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
     domEl.addEventListener('pointermove', onPointerMove, { passive: true });
     domEl.addEventListener('click', onClick);
     window.addEventListener('keydown', onKeyDown);
@@ -999,10 +1165,13 @@ export function SolsticeWorld3D({
       const dt = Math.min(Math.max((now - prevNow) * 0.001, 0), 0.05);
       prevNow = now;
       const t = (now - start) * 0.001;
+      elapsedSec = t;
       if (prefersReduced) {
         currentU = targetU;
         smoothMX = 0;
         smoothMY = 0;
+        dragLookX = 0;
+        dragLookY = 0;
         touchVelocityU = 0;
       } else {
         if (!touchActive && Math.abs(touchVelocityU) > 0.0005) {
@@ -1010,11 +1179,19 @@ export function SolsticeWorld3D({
           touchVelocityU *= Math.exp(-8.2 * dt);
           if (targetU <= 0.015 || targetU >= 0.975) touchVelocityU = 0;
         }
+        if (!isPointerDragging && !touchActive) {
+          const returnDecay = Math.exp(-3.4 * dt);
+          targetDragX *= returnDecay;
+          targetDragY *= returnDecay;
+        }
         const camAlpha = 1 - Math.exp(-7.2 * dt);
         const pointerAlpha = 1 - Math.exp(-5.0 * dt);
+        const dragAlpha = 1 - Math.exp(-7.5 * dt);
         currentU += (targetU - currentU) * camAlpha;
         smoothMX += (mouseNX - smoothMX) * pointerAlpha;
         smoothMY += (mouseNY - smoothMY) * pointerAlpha;
+        dragLookX += (targetDragX - dragLookX) * dragAlpha;
+        dragLookY += (targetDragY - dragLookY) * dragAlpha;
       }
 
       // Poll live Indian Standard Time every 2 seconds, or immediately on manual Night/Day toggle
@@ -1077,6 +1254,18 @@ export function SolsticeWorld3D({
       logeswarRig.animate(t, prefersReduced, hoveredStopId === EXP_STOP.id);
       summitSanctuary.animate(t, dt, prefersReduced, hoveredStopId === CONTACT_STOP.id);
 
+      const beaconHovered = hoveredStopId === SANCTUARY_STOPS[0].id;
+      beaconBoost = Math.max(beaconBoost * Math.exp(-2.6 * dt), beaconHovered ? 0.55 : 0);
+      const beaconSpin = prefersReduced ? 0 : t * (0.75 + beaconBoost * 2.1);
+      beaconGimbalOuter.rotation.y = beaconSpin;
+      beaconGimbalOuter.rotation.x = Math.sin(t * 0.9) * 0.35;
+      beaconGimbalInner.rotation.x = beaconSpin * 1.35 + 0.5;
+      beaconGimbalInner.rotation.z = Math.cos(t * 0.8) * 0.45;
+      beaconCore.rotation.y = beaconSpin * 1.8;
+      beaconCore.position.y = 2.85 + (prefersReduced ? 0 : Math.sin(t * 1.9) * 0.06);
+      beaconCoreMat.emissiveIntensity = 1.45 + beaconBoost * 1.25;
+      beaconWash.intensity = 2.2 + beaconBoost * 1.6;
+
       // Nearest Stop Detection for HUD Sync
       let nearestIdx = 0;
       let nearestDist = Infinity;
@@ -1092,17 +1281,17 @@ export function SolsticeWorld3D({
         callbacksRef.current.onActiveStopChange(SANCTUARY_STOPS[activeIdx], activeIdx);
       }
 
-      // Smooth Spline Camera Pose + Subtle Parallax Framing
+      // Smooth Spline Camera Pose + Subtle Parallax & Interactive Drag Framing
       const pose = getCameraPoseAt(currentU);
       const breath = prefersReduced ? 0 : Math.sin(t * 0.5) * 0.04;
       camera.position.set(
-        pose.eye.x + smoothMX * 0.55,
-        pose.eye.y + smoothMY * 0.25 + breath,
+        pose.eye.x + smoothMX * 0.55 + dragLookX * 0.45,
+        pose.eye.y + smoothMY * 0.25 + dragLookY * 0.3 + breath,
         pose.eye.z,
       );
       camera.lookAt(
-        pose.lookAt.x + smoothMX * 0.75,
-        pose.lookAt.y + smoothMY * 0.2,
+        pose.lookAt.x + smoothMX * 0.75 + dragLookX,
+        pose.lookAt.y + smoothMY * 0.2 + dragLookY * 0.75,
         pose.lookAt.z,
       );
 
@@ -1155,6 +1344,8 @@ export function SolsticeWorld3D({
       domEl.removeEventListener('touchmove', onTouchMove);
       domEl.removeEventListener('touchend', onTouchEnd);
       domEl.removeEventListener('touchcancel', onTouchEnd);
+      domEl.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
       domEl.removeEventListener('pointermove', onPointerMove);
       domEl.removeEventListener('click', onClick);
       window.removeEventListener('keydown', onKeyDown);
