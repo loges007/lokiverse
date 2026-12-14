@@ -1176,7 +1176,7 @@ export function SolsticeWorld3D({
     const skyTrans = {
       active: false,
       elapsed: 0,
-      duration: 1.9,
+      duration: 1.25,
       isSweep: false,
       goingToNight: false,
       fromDay: blendDay,
@@ -1258,7 +1258,7 @@ export function SolsticeWorld3D({
             const nightDelta = Math.abs(targetIst.nightMix - blendNight);
             skyTrans.active = true;
             skyTrans.elapsed = 0;
-            skyTrans.duration = 1.15 + nightDelta * 0.85;
+            skyTrans.duration = 0.85 + nightDelta * 0.45;
             skyTrans.isSweep = nightDelta > 0.32;
             skyTrans.goingToNight = targetIst.nightMix > blendNight;
             skyTrans.fromDay = blendDay;
