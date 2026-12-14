@@ -322,10 +322,6 @@ export const CAPABILITIES = [
     detail: 'User research, wireframes, usability testing, and interactive Figma prototypes.',
   },
   {
-    title: 'SaaS & B2C UI Design',
-    detail: '2+ years crafting multi-role SaaS and B2C web and mobile interfaces.',
-  },
-  {
     title: 'Figma Design Systems',
     detail: 'Variable tokens (color, spacing, type) and reusable components built for clean dev handoff.',
   },

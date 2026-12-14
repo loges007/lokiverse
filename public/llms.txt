@@ -17,7 +17,6 @@
 
 ## Core Capabilities & Workflow
 - **UX Flows & Interaction Design**: User research, wireframes, usability testing, and interactive Figma prototypes.
-- **SaaS & B2C UI Design**: 2+ years crafting multi-role SaaS and B2C web and mobile interfaces.
 - **Figma Design Systems**: Variable tokens (color, spacing, type) and reusable components built for clean dev handoff.
 - **Accessibility & Responsive UI**: WCAG-aware contrast, visual hierarchy, micro-interactions, and multi-device layouts.
 - **AI-Assisted Output (Antigravity)**: Directing prompts and design intent into working, testable interactive builds.
