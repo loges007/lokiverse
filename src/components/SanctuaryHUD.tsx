@@ -23,7 +23,6 @@ interface SanctuaryHUDProps {
   skyMode: SkyMode;
   onToggleSkyMode: () => void;
   onGoToStop: (idx: number) => void;
-  onPulseCove: () => void;
   onOpenStudy: (study: CaseStudy) => void;
   onOpenProfileModal: (tab: 'experience' | 'contact') => void;
 }
@@ -35,7 +34,6 @@ export function SanctuaryHUD({
   skyMode,
   onToggleSkyMode,
   onGoToStop,
-  onPulseCove,
   onOpenStudy,
   onOpenProfileModal,
 }: SanctuaryHUDProps) {
@@ -410,11 +408,7 @@ export function SanctuaryHUD({
             {hoveredStop && (
               <div className="[text-shadow:none]">
                 <p className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd28a]/35 bg-[#090d16]/72 px-3 py-1 text-[11px] font-medium tracking-[0.015em] text-[#ffd28a] shadow-[0_6px_18px_rgba(4,7,14,0.35)] backdrop-blur-md">
-                  <span>
-                    {hoveredStop.type === 'intro'
-                      ? 'Click 3D beacon · Start the Climb'
-                      : `Click 3D landmark · Open ${hoveredStop.label}`}
-                  </span>
+                  <span>Click 3D landmark · Open {hoveredStop.label}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </p>
               </div>
@@ -467,14 +461,6 @@ export function SanctuaryHUD({
                     className="inline-flex min-h-11 items-center text-[#f2ede3] underline decoration-[#f8f5ee]/35 underline-offset-[5px] transition-colors hover:text-[#ffd28a] hover:decoration-[#ffd28a] sm:min-h-10"
                   >
                     Story
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onPulseCove}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#f8f5ee]/20 bg-[#090d16]/48 px-3.5 py-1.5 text-[0.75rem] font-medium text-[#ffd28a] backdrop-blur-md transition-colors hover:border-[#ffd28a]/65 hover:bg-[#090d16]/75 md:hidden [text-shadow:none]"
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#ffd28a]" aria-hidden="true" />
-                    <span>Ripple Cove</span>
                   </button>
                 </div>
               </div>
@@ -663,17 +649,13 @@ export function SanctuaryHUD({
           </div>
 
           {activeStop.type === 'intro' && (
-            <div className="pointer-events-auto hidden items-center gap-2.5 text-xs font-medium tracking-[0.02em] text-[#f2ede3]/72 md:inline-flex">
-              <button
-                type="button"
-                onClick={onPulseCove}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#f8f5ee]/18 bg-[#090d16]/52 px-3 py-1.5 text-[11px] font-medium text-[#ffd28a] backdrop-blur-md transition-colors hover:border-[#ffd28a]/60 hover:bg-[#090d16]/78 [text-shadow:none]"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#ffd28a]" aria-hidden="true" />
-                <span>Ripple cove</span>
-              </button>
-              <span className="pointer-events-none">Drag to look · Scroll to climb</span>
-            </div>
+            <p className="pointer-events-none hidden items-center gap-2 text-xs font-medium tracking-[0.02em] text-[#f2ede3]/70 md:inline-flex">
+              <span>Scroll or use ↑ ↓ keys to climb</span>
+              <span aria-hidden="true" className="text-[#ffd28a]">
+                ·
+              </span>
+              <span>Click 3D landmarks</span>
+            </p>
           )}
         </div>
       </div>

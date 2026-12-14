@@ -88,10 +88,6 @@ export function App() {
     bridgeRef.current?.goToStopIndex(idx);
   }, []);
 
-  const handlePulseCove = useCallback(() => {
-    bridgeRef.current?.pulseCove();
-  }, []);
-
   const handleSiblingStudy = (direction: 'prev' | 'next') => {
     if (!activeStudy) return;
     const idx = CASE_STUDIES.findIndex((c) => c.id === activeStudy.id);
@@ -133,7 +129,6 @@ export function App() {
             skyMode={skyMode}
             onToggleSkyMode={handleToggleSkyMode}
             onGoToStop={handleGoToStop}
-            onPulseCove={handlePulseCove}
             onOpenStudy={setActiveStudy}
             onOpenProfileModal={setProfileTab}
           />

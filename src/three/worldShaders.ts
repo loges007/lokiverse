@@ -345,14 +345,6 @@ export function createFjordWaterMaterial(fogColor: THREE.Color): THREE.ShaderMat
       uSunset: { value: 0 },
       uNight: { value: 0 },
       uFogColor: { value: fogColor.clone() },
-      uRipples: {
-        value: [
-          new THREE.Vector4(0, 0, -100, 0),
-          new THREE.Vector4(0, 0, -100, 0),
-          new THREE.Vector4(0, 0, -100, 0),
-          new THREE.Vector4(0, 0, -100, 0),
-        ],
-      },
     },
     vertexShader: /* glsl */ `
       varying vec3 vWorldPos;
@@ -373,7 +365,6 @@ export function createFjordWaterMaterial(fogColor: THREE.Color): THREE.ShaderMat
       uniform float uSunset;
       uniform float uNight;
       uniform vec3 uFogColor;
-      uniform vec4 uRipples[4];
 
       float wave(vec2 p, float t) {
         float w = 0.0;
@@ -384,28 +375,12 @@ export function createFjordWaterMaterial(fogColor: THREE.Color): THREE.ShaderMat
         return w;
       }
 
-      float rippleField(vec2 p, float t) {
-        float rSum = 0.0;
-        for (int i = 0; i < 4; i++) {
-          vec4 rp = uRipples[i];
-          float age = t - rp.z;
-          if (rp.w > 0.001 && age >= 0.0 && age < 4.5) {
-            float d = length(p - rp.xy);
-            float front = age * 4.8;
-            float ringEnv = exp(-abs(d - front) * 0.62) * exp(-age * 0.68) * rp.w;
-            rSum += sin((d - front) * 3.1) * ringEnv * 0.34;
-          }
-        }
-        return rSum;
-      }
-
       void main() {
         vec2 p = vWorldPos.xz;
         float eps = 0.09;
-        float r0 = rippleField(p, uTime);
-        float h0 = wave(p, uTime) + r0;
-        float hx = wave(p + vec2(eps, 0.0), uTime) + rippleField(p + vec2(eps, 0.0), uTime);
-        float hz = wave(p + vec2(0.0, eps), uTime) + rippleField(p + vec2(0.0, eps), uTime);
+        float h0 = wave(p, uTime);
+        float hx = wave(p + vec2(eps, 0.0), uTime);
+        float hz = wave(p + vec2(0.0, eps), uTime);
 
         vec3 N = normalize(vec3((h0 - hx) * 0.72, 1.0, (h0 - hz) * 0.72));
         vec3 V = normalize(uCameraPos - vWorldPos);
@@ -426,7 +401,7 @@ export function createFjordWaterMaterial(fogColor: THREE.Color): THREE.ShaderMat
         float softSpec  = pow(max(dot(N, H), 0.0), 34.0);
         vec3 glintColor = mix(vec3(0.78, 0.88, 1.04), vec3(1.15, 0.96, 0.76), uDay);
         glintColor = mix(glintColor, vec3(1.25, 0.72, 0.38), uSunset);
-        col += glintColor * (crispSpec * 1.45 + softSpec * 0.22 + max(r0, 0.0) * 0.42);
+        col += glintColor * (crispSpec * 1.45 + softSpec * 0.22);
 
         float dist = length(vWorldPos - uCameraPos);
         float fogAmt = smoothstep(85.0, 245.0, dist);
@@ -436,21 +411,6 @@ export function createFjordWaterMaterial(fogColor: THREE.Color): THREE.ShaderMat
       }
     `,
   });
-}
-
-let nextRippleSlot = 0;
-
-export function triggerWaterRipple(
-  waterMat: THREE.ShaderMaterial,
-  x: number,
-  z: number,
-  timeSec: number,
-  strength = 1.0,
-): void {
-  const arr = waterMat.uniforms.uRipples?.value as THREE.Vector4[] | undefined;
-  if (!arr || arr.length === 0) return;
-  arr[nextRippleSlot % arr.length].set(x, z, timeSec, strength);
-  nextRippleSlot = (nextRippleSlot + 1) % arr.length;
 }
 
 export function createSoftGlowParticlesMaterial(
