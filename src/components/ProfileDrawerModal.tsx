@@ -158,7 +158,7 @@ export function ProfileDrawerModal({
                     {PROFILE.brand}
                   </h2>
                   <p className="mt-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-[#9a3214] sm:tracking-[0.11em]">
-                    {PROFILE.role} · {PROFILE.experience} · {PROFILE.focusCategories}
+                    {PROFILE.role} · {PROFILE.experience} · {PROFILE.location}
                   </p>
                   <p className="mt-3 text-[0.9375rem] leading-[1.65] font-normal tracking-normal text-[#2e3138] sm:text-[0.875rem] sm:leading-[1.64] sm:tracking-[-0.003em]">{PROFILE.about}</p>
 
@@ -270,7 +270,7 @@ export function ProfileDrawerModal({
                     Let&apos;s build something people remember.
                   </h2>
                   <p className="mt-4 max-w-[44ch] text-[0.9375rem] leading-[1.65] font-normal tracking-normal text-[#2e3138] sm:tracking-[-0.003em]">
-                    {PROFILE.experience} across {PROFILE.focusCategories} — open to UX &amp; Product Designer roles.
+                    Designing web, mobile, and AI-assisted products in Chennai — let&apos;s talk about what comes next.
                   </p>
 
                   <div className="mt-8 flex flex-wrap items-center gap-3">

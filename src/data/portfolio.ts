@@ -51,7 +51,7 @@ export const PROFILE = {
   statement:
     'UX/UI & Product Designer in Chennai with 2+ years of experience crafting SaaS and B2C products — turning user flows, Figma systems, and edge states into intuitive interfaces.',
   about:
-    '2+ years designing SaaS and B2C web and mobile products across Cloudrevel Innovations, Brain Quest, and Diggaj Coder — focused on clear flows, accessibility, and clean dev handoff.',
+    'Two years designing web and mobile products across Cloudrevel Innovations, Brain Quest, and Diggaj Coder — focused on clear user flows, accessibility, and clean dev handoff.',
   location: 'Chennai, IN',
   availability: 'Open to UX & Product Designer roles',
   email: 'logeswar246@gmail.com',

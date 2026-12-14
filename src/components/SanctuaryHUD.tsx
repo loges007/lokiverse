@@ -531,7 +531,7 @@ export function SanctuaryHUD({
                     <span className="tabular-figs shrink-0 text-[#ffd28a]">{activeStop.num}</span>
                     <span className="h-px w-3.5 shrink-0 bg-[#ffd28a]/55" aria-hidden="true" />
                     <span className="truncate">
-                      {PROFILE.experience} · {PROFILE.focusCategories}
+                      {PROFILE.experience} · Design Systems &amp; Flows
                     </span>
                   </p>
 
@@ -541,8 +541,8 @@ export function SanctuaryHUD({
                 </div>
 
                 <p className="max-w-[36ch] text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:max-w-[42ch] sm:text-[0.95rem] sm:leading-[1.6] sm:tracking-[-0.003em]">
-                  Cloudrevel Innovations, Brain Quest &amp; Diggaj Coder — shaping SaaS &amp; B2C
-                  flows, design tokens, and dev-ready UI.
+                  Cloudrevel Innovations, Brain Quest &amp; Diggaj Coder — shaping web and mobile
+                  flows, Figma tokens, and dev-ready UI.
                 </p>
 
                 <div className="pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-3 pt-1 text-[0.875rem] font-semibold tracking-normal sm:text-[0.8125rem] sm:tracking-[-0.005em]">
@@ -588,8 +588,7 @@ export function SanctuaryHUD({
                 </div>
 
                 <p className="max-w-[36ch] text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:max-w-[42ch] sm:text-[0.95rem] sm:leading-[1.6] sm:tracking-[-0.003em]">
-                  {PROFILE.focusCategories} · {PROFILE.location} — always glad to trade notes or
-                  build what comes next.
+                  Based in {PROFILE.location} — always glad to trade notes or build what comes next.
                 </p>
 
                 <div className="pointer-events-auto flex flex-wrap items-center gap-x-3.5 gap-y-2.5 pt-1 text-[0.875rem] font-semibold tracking-normal sm:text-[0.8125rem] sm:tracking-[-0.005em]">
