@@ -4,7 +4,7 @@ import { createWatchfireShaderMaterial } from './worldShaders';
 export interface SummitSanctuaryHandle {
   group: THREE.Group;
   hearthTargets: THREE.Object3D[];
-  animate: (t: number, dt: number, prefersReduced: boolean, hovered: boolean) => void;
+  animate: (t: number, dt: number, prefersReduced: boolean, hovered: boolean, nightMix?: number) => void;
   stokeFire: () => void;
 }
 
@@ -476,15 +476,24 @@ export function buildSummitSanctuary(
     stokeEnergy = 1.0;
   };
 
-  const animate = (t: number, dt: number, prefersReduced: boolean, hovered: boolean) => {
+  const animate = (
+    t: number,
+    dt: number,
+    prefersReduced: boolean,
+    hovered: boolean,
+    nightMix = 0.5,
+  ) => {
     watchfireMat.uniforms.uTime.value = prefersReduced ? 0 : t;
     stokeEnergy = Math.max(0, stokeEnergy - dt * 0.55);
 
     const flareScale = 1 + stokeEnergy * 0.48 + (hovered ? 0.1 : 0);
     flameGroup.scale.set(1 + stokeEnergy * 0.22, flareScale, 1 + stokeEnergy * 0.22);
 
+    const nightBoost = THREE.MathUtils.clamp(nightMix, 0, 1);
     const pulse = prefersReduced ? 0 : Math.sin(t * 7.2) * 0.5 + Math.cos(t * 13.1) * 0.25;
-    summitBeacon.intensity = 4.4 + pulse + stokeEnergy * 4.8 + (hovered ? 1.2 : 0);
+    summitBeacon.intensity =
+      THREE.MathUtils.lerp(3.2, 5.2, nightBoost) + pulse + stokeEnergy * 4.8 + (hovered ? 1.2 : 0);
+    lanternWash.intensity = THREE.MathUtils.lerp(1.1, 2.85, nightBoost);
 
     if (!prefersReduced) {
       // Gentle lantern breeze sway

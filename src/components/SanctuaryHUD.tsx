@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -26,6 +26,29 @@ interface SanctuaryHUDProps {
   onOpenProfileModal: (tab: 'experience' | 'contact') => void;
 }
 
+function SkyCelestialIcon({
+  isNight,
+  sizeClass = 'h-3.5 w-3.5',
+}: {
+  isNight: boolean;
+  sizeClass?: string;
+}) {
+  return (
+    <span className={`relative inline-flex shrink-0 items-center justify-center ${sizeClass}`} aria-hidden="true">
+      <Sun
+        className={`absolute inset-0 h-full w-full text-[#ffd28a] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isNight ? 'rotate-90 scale-50 opacity-0' : 'rotate-0 scale-100 opacity-100'
+        }`}
+      />
+      <Moon
+        className={`absolute inset-0 h-full w-full text-[#ffd28a] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isNight ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-50 opacity-0'
+        }`}
+      />
+    </span>
+  );
+}
+
 export function SanctuaryHUD({
   activeStop,
   activeIndex,
@@ -40,6 +63,8 @@ export function SanctuaryHUD({
   const [copied, setCopied] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [nowTick, setNowTick] = useState(() => new Date());
+  const [skyTransitioning, setSkyTransitioning] = useState(false);
+  const didMountRef = useRef(false);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -47,6 +72,17 @@ export function SanctuaryHUD({
     }, 15000);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    setNowTick(new Date());
+    setSkyTransitioning(true);
+    const id = window.setTimeout(() => setSkyTransitioning(false), 1800);
+    return () => window.clearTimeout(id);
+  }, [skyMode]);
 
   const skyState = getIndianTimelineState(nowTick, skyMode);
 
@@ -98,18 +134,30 @@ export function SanctuaryHUD({
         {copied ? 'Email address copied to clipboard' : ''}
       </span>
 
-      {/* Subtle cinematic vignette + atmospheric contrast scrims ensuring crisp WCAG-grade legibility across all 24-hour IST lighting */}
+      {/* Subtle cinematic vignette + atmospheric contrast scrims calibrated smoothly between Daylight and Night Mode */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[19] bg-[radial-gradient(115%_100%_at_52%_44%,transparent_44%,rgba(5,8,15,0.42)_80%,rgba(5,8,15,0.72)_100%)]"
+        className={`pointer-events-none fixed inset-0 z-[19] bg-[radial-gradient(115%_100%_at_52%_44%,transparent_44%,rgba(5,8,15,0.42)_80%,rgba(5,8,15,0.72)_100%)] transition-opacity duration-[1800ms] ease-in-out ${
+          skyState.isNightPrimary ? 'opacity-100' : 'opacity-75'
+        }`}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-20 h-32 bg-gradient-to-b from-[#060911]/82 via-[#060911]/36 to-transparent"
+        className={`pointer-events-none fixed inset-0 z-[19] bg-[radial-gradient(95%_65%_at_50%_62%,rgba(255,154,82,0.16)_0%,rgba(92,68,148,0.10)_42%,transparent_78%)] transition-opacity duration-[1200ms] ease-out ${
+          skyTransitioning ? 'opacity-100' : 'opacity-0'
+        }`}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[26rem] bg-gradient-to-t from-[#060911]/95 via-[#060911]/68 to-transparent md:h-[27rem] md:from-[#060911]/92 md:via-[#060911]/58"
+        className={`pointer-events-none fixed inset-x-0 top-0 z-20 h-32 bg-gradient-to-b from-[#060911]/82 via-[#060911]/36 to-transparent transition-opacity duration-[1800ms] ease-in-out ${
+          skyState.isNightPrimary ? 'opacity-100' : 'opacity-85'
+        }`}
+      />
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[26rem] bg-gradient-to-t from-[#060911]/95 via-[#060911]/68 to-transparent transition-opacity duration-[1800ms] ease-in-out md:h-[27rem] md:from-[#060911]/92 md:via-[#060911]/58 ${
+          skyState.isNightPrimary ? 'opacity-100' : 'opacity-88'
+        }`}
       />
       <div
         aria-hidden="true"
@@ -165,17 +213,13 @@ export function SanctuaryHUD({
                     ? `Currently ${skyState.phaseName}. Switch to Daylight`
                     : `Currently ${skyState.label} ${skyState.phaseName}. Switch to Night Mode`
                 }
-                className="tabular-figs hidden min-h-10 items-center gap-2 whitespace-nowrap text-xs font-medium tracking-[0.02em] text-[#f2ede3]/82 transition-colors hover:text-[#ffd28a] md:inline-flex"
+                className="tabular-figs hidden min-h-10 items-center gap-2 whitespace-nowrap text-xs font-medium tracking-[0.02em] text-[#f2ede3]/82 transition-colors duration-300 hover:text-[#ffd28a] md:inline-flex"
               >
-                {skyState.isNightPrimary ? (
-                  <Moon className="h-3.5 w-3.5 shrink-0 text-[#ffd28a]" aria-hidden="true" />
-                ) : (
-                  <Sun className="h-3.5 w-3.5 shrink-0 text-[#ffd28a]" aria-hidden="true" />
-                )}
-                <span>
+                <SkyCelestialIcon isNight={skyState.isNightPrimary} sizeClass="h-3.5 w-3.5" />
+                <span className="transition-opacity duration-300">
                   {skyState.label} · {skyState.phaseName}
                 </span>
-                <span className="text-[11px] font-semibold text-[#ffd28a]/90 underline decoration-[#ffd28a]/35 underline-offset-4">
+                <span className="text-[11px] font-semibold text-[#ffd28a]/90 underline decoration-[#ffd28a]/35 underline-offset-4 transition-colors duration-300">
                   {skyState.isNightPrimary ? 'Day' : 'Night'}
                 </span>
               </button>
@@ -225,13 +269,9 @@ export function SanctuaryHUD({
                 onClick={onToggleSkyMode}
                 aria-pressed={skyMode !== 'auto'}
                 aria-label={skyState.isNightPrimary ? 'Switch to Daylight' : 'Switch to Night Mode'}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#f8f5ee]/18 bg-[#090d16]/50 text-[#ffd28a] transition-colors hover:border-[#ffd28a]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#f8f5ee]/18 bg-[#090d16]/50 text-[#ffd28a] transition-colors duration-300 hover:border-[#ffd28a]"
               >
-                {skyState.isNightPrimary ? (
-                  <Sun className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Moon className="h-4 w-4" aria-hidden="true" />
-                )}
+                <SkyCelestialIcon isNight={!skyState.isNightPrimary} sizeClass="h-4 w-4" />
               </button>
               <a
                 href={PROFILE.resumeLocal}
@@ -278,13 +318,9 @@ export function SanctuaryHUD({
                     type="button"
                     onClick={onToggleSkyMode}
                     aria-pressed={skyMode !== 'auto'}
-                    className="tabular-figs inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#f8f5ee]/16 bg-[#f8f5ee]/6 px-2.5 py-1 text-xs font-medium text-[#f8f5ee] active:bg-[#ffd28a] active:text-[#0a0c10]"
+                    className="tabular-figs inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#f8f5ee]/16 bg-[#f8f5ee]/6 px-2.5 py-1 text-xs font-medium text-[#f8f5ee] transition-colors duration-300 active:bg-[#ffd28a] active:text-[#0a0c10]"
                   >
-                    {skyState.isNightPrimary ? (
-                      <Moon className="h-3.5 w-3.5 shrink-0 text-[#ffd28a]" aria-hidden="true" />
-                    ) : (
-                      <Sun className="h-3.5 w-3.5 shrink-0 text-[#ffd28a]" aria-hidden="true" />
-                    )}
+                    <SkyCelestialIcon isNight={skyState.isNightPrimary} sizeClass="h-3.5 w-3.5" />
                     <span>
                       {skyState.label} · {skyState.phaseName}
                     </span>

@@ -2,6 +2,72 @@ import * as THREE from 'three';
 
 export type SkyMode = 'auto' | 'night' | 'day';
 
+export interface AtmospherePalette {
+  fogColor: number;
+  hemiSky: number;
+  hemiGround: number;
+  hemiIntensity: number;
+  sunLightColor: number;
+  sunLightIntensity: number;
+  rimColor: number;
+  rimIntensity: number;
+}
+
+const _fogCol = new THREE.Color();
+const _dayFog = new THREE.Color(0x6d93ba);
+const _sunFog = new THREE.Color(0x3a2438);
+const _nightFog = new THREE.Color(0x080f1f);
+
+const _hemiSkyNight = new THREE.Color(0x5278b8);
+const _hemiSkyDay = new THREE.Color(0xd2e9ff);
+const _hemiSkySun = new THREE.Color(0xf4a97d);
+const _hemiSkyTmp = new THREE.Color();
+
+const _hemiGroundNight = new THREE.Color(0x111929);
+const _hemiGroundDay = new THREE.Color(0x3a4a3f);
+const _hemiGroundTmp = new THREE.Color();
+
+const _sunColNight = new THREE.Color(0xa6c4f5);
+const _sunColDay = new THREE.Color(0xfff1d6);
+const _sunColSun = new THREE.Color(0xffab6e);
+const _sunColTmp = new THREE.Color();
+
+const _rimNight = new THREE.Color(0x6c96db);
+const _rimDay = new THREE.Color(0xffcb94);
+const _rimSun = new THREE.Color(0xff8442);
+const _rimTmp = new THREE.Color();
+
+/**
+ * Derives a unified, chromatically-locked fog, hemisphere, key, and rim palette
+ * directly from the current blended (dayMix, sunsetMix, nightMix) sky weights.
+ */
+export function computeAtmospherePalette(
+  dayMix: number,
+  sunsetMix: number,
+  nightMix = 1 - dayMix,
+): AtmospherePalette {
+  const d = THREE.MathUtils.clamp(dayMix, 0, 1);
+  const s = THREE.MathUtils.clamp(sunsetMix, 0, 1);
+  const n = THREE.MathUtils.clamp(nightMix, 0, 1);
+
+  _fogCol.copy(_nightFog).lerp(_dayFog, d).lerp(_sunFog, s * 0.86);
+  _hemiSkyTmp.copy(_hemiSkyNight).lerp(_hemiSkyDay, d).lerp(_hemiSkySun, s * 0.78);
+  _hemiGroundTmp.copy(_hemiGroundNight).lerp(_hemiGroundDay, d);
+  _sunColTmp.copy(_sunColNight).lerp(_sunColDay, d).lerp(_sunColSun, s * 0.94);
+  _rimTmp.copy(_rimNight).lerp(_rimDay, d).lerp(_rimSun, s * 0.92);
+
+  return {
+    fogColor: _fogCol.getHex(),
+    hemiSky: _hemiSkyTmp.getHex(),
+    hemiGround: _hemiGroundTmp.getHex(),
+    hemiIntensity: THREE.MathUtils.lerp(0.86, 1.44, d) + s * 0.28,
+    sunLightColor: _sunColTmp.getHex(),
+    sunLightIntensity: THREE.MathUtils.lerp(1.52, 2.85, d) + s * 0.52,
+    rimColor: _rimTmp.getHex(),
+    rimIntensity: THREE.MathUtils.lerp(0.95, 0.56, 1 - n) + s * 0.58,
+  };
+}
+
 export interface IndianTimelineState {
   hourDecimal: number;
   label: string;
@@ -22,6 +88,8 @@ export interface IndianTimelineState {
   hemiIntensity: number;
   sunLightColor: number;
   sunLightIntensity: number;
+  rimColor: number;
+  rimIntensity: number;
 }
 
 /**
@@ -120,29 +188,7 @@ export function getIndianTimelineState(
     : Math.max(sunElevationDeg + 18, 22);
   const lightAzimuthDeg = isNightPrimary ? moonAzimuthDeg : sunAzimuthDeg;
 
-  const fogCol = new THREE.Color(0x162238);
-  const dayFog = new THREE.Color(0x6d93ba);
-  const sunFog = new THREE.Color(0x2d2234);
-  const nightFog = new THREE.Color(0x091020);
-
-  fogCol
-    .copy(nightFog)
-    .lerp(dayFog, dayMix)
-    .lerp(sunFog, sunsetMix * 0.82);
-
-  const hemiSky = new THREE.Color(0x5d82bf)
-    .lerp(new THREE.Color(0xd2e9ff), dayMix)
-    .lerp(new THREE.Color(0xf4a97d), sunsetMix * 0.72)
-    .getHex();
-
-  const hemiGround = new THREE.Color(0x141d2e)
-    .lerp(new THREE.Color(0x3a4a3f), dayMix)
-    .getHex();
-
-  const sunLightColor = new THREE.Color(0xa6c0ef) // cool moonlight
-    .lerp(new THREE.Color(0xfff1d6), dayMix)
-    .lerp(new THREE.Color(0xffb476), sunsetMix * 0.92)
-    .getHex();
+  const palette = computeAtmospherePalette(dayMix, sunsetMix, nightMix);
 
   return {
     hourDecimal: h,
@@ -158,12 +204,7 @@ export function getIndianTimelineState(
     moonAzimuthDeg,
     lightElevationDeg,
     lightAzimuthDeg,
-    fogColor: fogCol.getHex(),
-    hemiSky,
-    hemiGround,
-    hemiIntensity: THREE.MathUtils.lerp(0.84, 1.44, dayMix) + sunsetMix * 0.25,
-    sunLightColor,
-    sunLightIntensity: THREE.MathUtils.lerp(1.48, 2.85, dayMix) + sunsetMix * 0.55,
+    ...palette,
   };
 }
 
@@ -237,18 +278,18 @@ export function createAtmosphereSkyMaterial(): THREE.ShaderMaterial {
         float sunDot = max(dot(dir, sunDir), 0.0);
         float moonDot = max(dot(dir, moonDir), 0.0);
 
-        // Phase palettes
-        vec3 zenNight = vec3(0.012, 0.022, 0.058);
-        vec3 midNight = vec3(0.036, 0.068, 0.148);
-        vec3 horNight = vec3(0.088, 0.128, 0.225);
+        // Phase palettes (Velvet Midnight Indigo -> Azure Alpine Day -> Warm Twilight Dusk)
+        vec3 zenNight = vec3(0.010, 0.019, 0.052);
+        vec3 midNight = vec3(0.032, 0.062, 0.142);
+        vec3 horNight = vec3(0.082, 0.125, 0.228);
 
         vec3 zenDay   = vec3(0.080, 0.255, 0.535);
         vec3 midDay   = vec3(0.225, 0.465, 0.745);
         vec3 horDay   = vec3(0.545, 0.705, 0.855);
 
-        vec3 zenSun   = vec3(0.050, 0.095, 0.205);
-        vec3 midSun   = vec3(0.185, 0.245, 0.375);
-        vec3 horSun   = vec3(0.680, 0.325, 0.210);
+        vec3 zenSun   = vec3(0.048, 0.088, 0.205);
+        vec3 midSun   = vec3(0.215, 0.245, 0.388);
+        vec3 horSun   = vec3(0.735, 0.345, 0.215);
 
         vec3 zenithCol = mix(zenNight, zenDay, uDay);
         vec3 midCol    = mix(midNight, midDay, uDay);
@@ -263,22 +304,26 @@ export function createAtmosphereSkyMaterial(): THREE.ShaderMaterial {
         vec3 col = mix(horzCol, midCol, tLow);
         col = mix(col, zenithCol, tHigh);
 
+        // Soft warm twilight band near the horizon during Dusk / Dawn transitions
+        float horizonBand = exp(-max(y + 0.02, 0.0) * 7.5);
+        col += vec3(0.32, 0.14, 0.10) * horizonBand * uSunset * (0.45 + 0.55 * pow(sunDot, 2.0));
+
         // Visible Sun Disc, Warm Aureole & Sky Scattering (strictly daytime / sunrise / golden sunset)
-        float sunAboveHorizon = smoothstep(-0.015, 0.035, sunDir.y);
-        float solarStrength = clamp((uDay + uSunset * 1.15) * (1.0 - smoothstep(0.55, 0.95, uNight)), 0.0, 1.0) * sunAboveHorizon;
-        vec3 scatterCol = mix(vec3(0.95, 0.84, 0.62), vec3(0.98, 0.50, 0.22), uSunset);
-        col += scatterCol * pow(sunDot, 6.0) * 0.28 * solarStrength;
-        col += vec3(1.0, 0.89, 0.68) * pow(sunDot, 42.0) * 0.48 * solarStrength;
+        float sunAboveHorizon = smoothstep(-0.018, 0.035, sunDir.y);
+        float solarStrength = clamp((uDay + uSunset * 1.15) * (1.0 - smoothstep(0.52, 0.92, uNight)), 0.0, 1.0) * sunAboveHorizon;
+        vec3 scatterCol = mix(vec3(0.95, 0.84, 0.62), vec3(0.99, 0.50, 0.22), uSunset);
+        col += scatterCol * pow(sunDot, 6.0) * 0.30 * solarStrength;
+        col += vec3(1.0, 0.89, 0.68) * pow(sunDot, 42.0) * 0.50 * solarStrength;
         float sunDisc = smoothstep(0.99928, 0.99962, sunDot);
-        vec3 sunCore = mix(vec3(1.25, 1.18, 0.98), vec3(1.32, 0.96, 0.62), uSunset * 0.7);
+        vec3 sunCore = mix(vec3(1.25, 1.18, 0.98), vec3(1.34, 0.94, 0.60), uSunset * 0.72);
         col += sunCore * sunDisc * solarStrength;
 
-        // Visible Full Silver-Pearl Lunar Disc (nocturnal only: dusk blue hour through midnight sky)
-        float moonAboveHorizon = smoothstep(-0.015, 0.03, moonDir.y);
-        float moonPresence = moonAboveHorizon * smoothstep(0.18, 0.72, uNight);
+        // Visible Full Silver-Pearl Lunar Disc (nocturnal only: emerges gracefully out of blue hour)
+        float moonAboveHorizon = smoothstep(-0.015, 0.035, moonDir.y);
+        float moonPresence = moonAboveHorizon * smoothstep(0.24, 0.82, uNight);
         if (moonPresence > 0.01) {
-          col += vec3(0.42, 0.58, 0.86) * pow(moonDot, 22.0) * 0.34 * moonPresence;
-          col += vec3(0.70, 0.80, 0.98) * pow(moonDot, 84.0) * 0.36 * moonPresence;
+          col += vec3(0.36, 0.54, 0.86) * pow(moonDot, 18.0) * 0.36 * moonPresence;
+          col += vec3(0.72, 0.82, 1.00) * pow(moonDot, 84.0) * 0.40 * moonPresence;
 
           float moonMask = smoothstep(0.99944, 0.99958, moonDot);
           if (moonMask > 0.001) {
@@ -288,37 +333,38 @@ export function createAtmosphereSkyMaterial(): THREE.ShaderMaterial {
             float r2 = clamp(dot(localUV, localUV), 0.0, 1.0);
             float limb = sqrt(max(1.0 - r2 * 0.38, 0.0));
             float maria = fbm(localUV * 2.2 + vec2(3.1, 7.4));
-            vec3 moonSurface = mix(vec3(0.80, 0.85, 0.94), vec3(1.06, 1.05, 1.08), maria * 0.52 + 0.48) * limb;
+            vec3 moonSurface = mix(vec3(0.82, 0.87, 0.96), vec3(1.08, 1.07, 1.10), maria * 0.52 + 0.48) * limb;
             col = mix(col, max(col, moonSurface), moonMask * moonPresence);
           }
         }
 
-        // High-altitude sculpted cirrus clouds
+        // High-altitude sculpted cirrus clouds catching sun or silver moonlight
         if (dir.y > 0.06) {
           vec2 cloudUV = dir.xz / (dir.y + 0.18);
           float swirl = fbm(cloudUV * 0.9 + vec2(uTime * 0.004, -uTime * 0.002));
           float wisps = fbm(cloudUV * 2.1 + vec2(swirl * 1.4, uTime * 0.007));
           float cloudMask = smoothstep(0.56, 0.84, wisps) * smoothstep(0.06, 0.26, dir.y) * smoothstep(0.92, 0.32, dir.y);
-          vec3 cloudShadow = mix(vec3(0.05, 0.09, 0.17), vec3(0.42, 0.55, 0.72), uDay);
-          vec3 cloudLit = mix(vec3(0.26, 0.34, 0.52), vec3(0.96, 0.97, 0.99), uDay);
-          cloudLit = mix(cloudLit, vec3(0.94, 0.56, 0.34), uSunset);
-          float cloudLightFactor = max(pow(sunDot, 2.0) * 0.8 * solarStrength, pow(moonDot, 3.0) * 0.55 * uNight) + 0.2;
+          vec3 cloudShadow = mix(vec3(0.045, 0.082, 0.165), vec3(0.42, 0.55, 0.72), uDay);
+          vec3 cloudLit = mix(vec3(0.32, 0.42, 0.62), vec3(0.96, 0.97, 0.99), uDay);
+          cloudLit = mix(cloudLit, vec3(0.96, 0.56, 0.34), uSunset);
+          float cloudLightFactor = max(pow(sunDot, 2.0) * 0.8 * solarStrength, pow(moonDot, 3.0) * 0.72 * moonPresence) + 0.2;
           vec3 cloudCol = mix(cloudShadow, cloudLit, clamp(cloudLightFactor, 0.0, 1.0));
           col = mix(col, cloudCol, cloudMask * mix(0.28, 0.56, clamp(uDay + uSunset * 0.5, 0.0, 1.0)));
         }
 
-        // Pinpoint twinkling stars across Dusk & Midnight IST hours
-        float starPhase = clamp(uNight + uSunset * 0.35 - uDay * 0.95, 0.0, 1.0);
+        // Pinpoint twinkling stars emerging softly from zenith downward across Dusk & Night
+        float zenithStarBias = smoothstep(0.06, 0.45, dir.y);
+        float starPhase = smoothstep(0.24, 0.90, uNight + zenithStarBias * 0.12) * (1.0 - smoothstep(0.20, 0.65, uDay));
         if (dir.y > 0.07 && starPhase > 0.02) {
           vec3 p = dir * 165.0;
           vec3 fl = floor(p);
           vec3 fr = fract(p) - 0.5;
           float rnd = hash21(fl.xy + fl.z * 37.0);
           float dist = length(fr);
-          float star = smoothstep(0.16, 0.02, dist) * step(0.972, rnd);
+          float star = smoothstep(0.16, 0.02, dist) * step(0.970, rnd);
           float twinkle = 0.65 + 0.35 * sin(uTime * (1.8 + rnd * 3.0) + rnd * 40.0);
-          float starVis = smoothstep(0.07, 0.28, dir.y) * starPhase * (1.0 - smoothstep(0.85, 0.999, moonDot) * 0.7);
-          col += vec3(0.92, 0.95, 1.0) * star * twinkle * starVis * 0.98;
+          float starVis = smoothstep(0.07, 0.26, dir.y) * starPhase * (1.0 - smoothstep(0.85, 0.999, moonDot) * 0.7);
+          col += vec3(0.92, 0.95, 1.0) * star * twinkle * starVis * 1.05;
         }
 
         if (dir.y < -0.02) {
@@ -384,24 +430,34 @@ export function createFjordWaterMaterial(fogColor: THREE.Color): THREE.ShaderMat
 
         vec3 N = normalize(vec3((h0 - hx) * 0.72, 1.0, (h0 - hz) * 0.72));
         vec3 V = normalize(uCameraPos - vWorldPos);
-        vec3 primaryLight = normalize(mix(normalize(uSunDir), normalize(uMoonDir), clamp(uNight, 0.0, 1.0)));
+        vec3 sunDir = normalize(uSunDir);
+        vec3 moonDir = normalize(uMoonDir);
+        float sunVis = smoothstep(-0.02, 0.06, sunDir.y) * (1.0 - smoothstep(0.45, 0.88, uNight));
+        float moonVis = smoothstep(-0.02, 0.06, moonDir.y) * smoothstep(0.24, 0.82, uNight);
 
         float NdotV = max(dot(N, V), 0.0);
         float fresnel = 0.025 + 0.975 * pow(1.0 - NdotV, 5.0);
 
         vec3 deepWater = mix(vec3(0.010, 0.036, 0.068), vec3(0.025, 0.145, 0.195), uDay);
         vec3 skyRefl   = mix(vec3(0.075, 0.145, 0.255), vec3(0.285, 0.525, 0.745), uDay);
-        vec3 warmBounce = mix(skyRefl, vec3(0.62, 0.34, 0.20), uSunset * 0.82);
-        vec3 reflCol = mix(skyRefl, warmBounce, pow(max(dot(reflect(-V, N), primaryLight), 0.0), 3.0) * 0.72);
+        vec3 warmBounce = mix(skyRefl, vec3(0.66, 0.34, 0.20), uSunset * 0.85);
+        float sunReflAmt = pow(max(dot(reflect(-V, N), sunDir), 0.0), 3.0) * 0.76 * clamp(uDay + uSunset, 0.0, 1.0);
+        vec3 reflCol = mix(skyRefl, warmBounce, sunReflAmt);
 
         vec3 col = mix(deepWater, reflCol, clamp(fresnel * 0.85, 0.04, 0.88));
 
-        vec3 H = normalize(primaryLight + V);
-        float crispSpec = pow(max(dot(N, H), 0.0), 260.0);
-        float softSpec  = pow(max(dot(N, H), 0.0), 34.0);
-        vec3 glintColor = mix(vec3(0.78, 0.88, 1.04), vec3(1.15, 0.96, 0.76), uDay);
-        glintColor = mix(glintColor, vec3(1.25, 0.72, 0.38), uSunset);
-        col += glintColor * (crispSpec * 1.45 + softSpec * 0.22);
+        // Independent solar sunset copper glint + nocturnal silver lunar shimmer path
+        vec3 Hsun = normalize(sunDir + V);
+        float sunCrisp = pow(max(dot(N, Hsun), 0.0), 250.0);
+        float sunSoft  = pow(max(dot(N, Hsun), 0.0), 32.0);
+        vec3 sunGlintCol = mix(vec3(1.15, 0.96, 0.76), vec3(1.28, 0.70, 0.36), uSunset);
+        col += sunGlintCol * (sunCrisp * 1.45 + sunSoft * 0.24) * sunVis;
+
+        vec3 Hmoon = normalize(moonDir + V);
+        float moonCrisp = pow(max(dot(N, Hmoon), 0.0), 280.0);
+        float moonSoft  = pow(max(dot(N, Hmoon), 0.0), 38.0);
+        vec3 moonGlintCol = vec3(0.76, 0.88, 1.06);
+        col += moonGlintCol * (moonCrisp * 1.38 + moonSoft * 0.20) * moonVis;
 
         float dist = length(vWorldPos - uCameraPos);
         float fogAmt = smoothstep(85.0, 245.0, dist);
