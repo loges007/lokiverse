@@ -420,7 +420,8 @@ export function SolsticeWorld3D({
       const t = ascentCurve.getTangentAt(u).normalize();
       const gate = new THREE.Group();
       gate.position.copy(p);
-      gate.lookAt(p.clone().add(t));
+      // Orient horizontally along the trail yaw so pillars remain strictly plumb vertical (+Y up)
+      gate.lookAt(p.x + t.x, p.y, p.z + t.z);
       scene.add(gate);
 
       [-3.75, 3.75].forEach((gx) => {
