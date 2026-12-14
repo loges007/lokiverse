@@ -131,12 +131,13 @@ export function SanctuaryHUD({
                 type="button"
                 onClick={onToggleSkyMode}
                 aria-pressed={skyMode !== 'auto'}
+                title={skyState.isNightPrimary ? 'Switch to Daylight sky' : 'Switch to Night Mode sky'}
                 aria-label={
                   skyState.isNightPrimary
                     ? `Currently ${skyState.phaseName}. Switch to Daylight`
                     : `Currently ${skyState.label} ${skyState.phaseName}. Switch to Night Mode`
                 }
-                className="tabular-figs hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-[#f8f5ee]/16 bg-[#090d16]/52 px-3 py-1.5 text-xs font-medium tracking-normal text-[#f2ede3]/90 shadow-[0_6px_18px_rgba(4,7,14,0.28)] backdrop-blur-md transition-colors hover:border-[#ffd28a]/65 hover:text-[#fbf9f4] [text-shadow:none] md:inline-flex"
+                className="tabular-figs hidden items-center gap-2 whitespace-nowrap rounded-full border border-[#f8f5ee]/16 bg-[#090d16]/56 py-1 pr-1.5 pl-3 text-xs font-medium tracking-normal text-[#f2ede3]/92 shadow-[0_6px_18px_rgba(4,7,14,0.28)] backdrop-blur-md transition-colors hover:border-[#ffd28a]/55 hover:text-[#fbf9f4] [text-shadow:none] md:inline-flex"
               >
                 {skyState.isNightPrimary ? (
                   <Moon className="h-3.5 w-3.5 shrink-0 text-[#ffd28a]" aria-hidden="true" />
@@ -146,10 +147,7 @@ export function SanctuaryHUD({
                 <span>
                   {skyState.label} · {skyState.phaseName}
                 </span>
-                <span className="text-[#f8f5ee]/35" aria-hidden="true">
-                  |
-                </span>
-                <span className="font-semibold text-[#ffd28a]">
+                <span className="rounded-full bg-[#f8f5ee]/12 px-2 py-0.5 text-[11px] font-semibold text-[#ffd28a]">
                   {skyState.isNightPrimary ? 'Day' : 'Night'}
                 </span>
               </button>
@@ -370,7 +368,7 @@ export function SanctuaryHUD({
                   {st.label}
                 </span>
                 <span
-                  className={`block h-[2px] transition-all ${
+                  className={`block h-[2px] transition-[width,background-color] duration-200 ${
                     isCurrent
                       ? 'w-7 bg-[#ffd28a]'
                       : 'w-3 bg-[#f8f5ee]/60 group-hover:w-5 group-hover:bg-[#f8f5ee]'
@@ -383,6 +381,7 @@ export function SanctuaryHUD({
           <div className="pointer-events-auto mt-2.5 flex items-center gap-1.5 pt-1 [text-shadow:none]">
             <button
               type="button"
+              title="Previous stop (↑)"
               aria-label="Previous stop"
               disabled={activeIndex === 0}
               onClick={() => onGoToStop(Math.max(0, activeIndex - 1))}
@@ -392,6 +391,7 @@ export function SanctuaryHUD({
             </button>
             <button
               type="button"
+              title="Next stop (↓)"
               aria-label="Next stop"
               disabled={activeIndex === totalStops - 1}
               onClick={() => onGoToStop(Math.min(totalStops - 1, activeIndex + 1))}
@@ -502,9 +502,10 @@ export function SanctuaryHUD({
                     </a>
                   )}
 
-                  <div className="flex items-center gap-2 pl-0.5 [text-shadow:none]">
+                  <div className="flex items-center gap-2 pl-1.5 [text-shadow:none]">
                     <button
                       type="button"
+                      title="Previous stop"
                       aria-label="Previous stop"
                       onClick={() => onGoToStop(Math.max(0, activeIndex - 1))}
                       className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#f8f5ee]/28 bg-[#090d16]/62 text-[#f8f5ee] backdrop-blur-md transition-colors hover:border-[#ffd28a] hover:bg-[#090d16]/85 hover:text-[#ffd28a] sm:h-10 sm:w-10"
@@ -513,6 +514,7 @@ export function SanctuaryHUD({
                     </button>
                     <button
                       type="button"
+                      title="Next stop"
                       aria-label="Next stop"
                       onClick={() => onGoToStop(Math.min(totalStops - 1, activeIndex + 1))}
                       className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#f8f5ee]/28 bg-[#090d16]/62 text-[#f8f5ee] backdrop-blur-md transition-colors hover:border-[#ffd28a] hover:bg-[#090d16]/85 hover:text-[#ffd28a] sm:h-10 sm:w-10"
@@ -538,8 +540,9 @@ export function SanctuaryHUD({
                   </h2>
                 </div>
 
-                <p className="max-w-[36ch] text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:max-w-[44ch] sm:text-[0.975rem] sm:leading-[1.62] sm:tracking-[-0.003em]">
-                  {PROFILE.about}
+                <p className="max-w-[36ch] text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:max-w-[42ch] sm:text-[0.95rem] sm:leading-[1.6] sm:tracking-[-0.003em]">
+                  Cloudrevel Innovations, Brain Quest &amp; Diggaj Coder — shaping SaaS &amp; B2C
+                  flows, design tokens, and dev-ready UI.
                 </p>
 
                 <div className="pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-3 pt-1 text-[0.875rem] font-semibold tracking-normal sm:text-[0.8125rem] sm:tracking-[-0.005em]">
@@ -645,6 +648,16 @@ export function SanctuaryHUD({
               </div>
             )}
           </div>
+
+          {activeStop.type === 'intro' && (
+            <p className="pointer-events-none hidden items-center gap-2 text-xs font-medium tracking-[0.02em] text-[#f2ede3]/70 md:inline-flex">
+              <span>Scroll or use ↑ ↓ keys to climb</span>
+              <span aria-hidden="true" className="text-[#ffd28a]">
+                ·
+              </span>
+              <span>Click 3D landmarks</span>
+            </p>
+          )}
         </div>
       </div>
     </>

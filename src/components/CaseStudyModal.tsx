@@ -115,6 +115,7 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
+                  title="Previous case study (←)"
                   onClick={() => onSelectSibling('prev')}
                   aria-label="Previous case study"
                   className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#111215]/22 text-[#111215] transition-colors hover:border-[#9a3214] hover:text-[#9a3214]"
@@ -123,6 +124,7 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
                 </button>
                 <button
                   type="button"
+                  title="Next case study (→)"
                   onClick={() => onSelectSibling('next')}
                   aria-label="Next case study"
                   className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#111215]/22 text-[#111215] transition-colors hover:border-[#9a3214] hover:text-[#9a3214]"
@@ -131,6 +133,7 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
                 </button>
                 <button
                   type="button"
+                  title="Close (Esc)"
                   onClick={onClose}
                   aria-label="Close case study"
                   className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#111215]/22 text-[#111215] transition-colors hover:border-[#9a3214] hover:text-[#9a3214]"
@@ -176,7 +179,7 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
                   href={study.caseStudyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#111215] px-5 py-2.5 text-[0.8125rem] font-semibold tracking-normal text-[#f4f1ea] transition-colors hover:bg-[#d95d39] sm:min-h-10 sm:py-2 sm:text-xs sm:tracking-[-0.005em]"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#111215] px-5 py-2.5 text-[0.8125rem] font-semibold tracking-normal text-[#f4f1ea] transition-colors hover:bg-[#9a3214] sm:min-h-10 sm:py-2 sm:text-xs sm:tracking-[-0.005em]"
                 >
                   <span>{study.caseStudyLabel ?? 'View Case Study'}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -186,19 +189,19 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
 
             <dl className="mt-6 grid grid-cols-2 gap-4 rounded-xl border border-[#111215]/12 bg-[#eae4d8] p-4 sm:mt-8 sm:grid-cols-4 sm:gap-5 sm:p-5">
               <div>
-                <dt className="text-xs font-medium text-[#494c53]">Role</dt>
+                <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.09em] text-[#565961]">Role</dt>
                 <dd className="mt-1 text-[0.875rem] leading-snug font-medium text-[#111215]">{study.role}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-[#494c53]">Context</dt>
+                <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.09em] text-[#565961]">Context</dt>
                 <dd className="mt-1 text-[0.875rem] leading-snug font-medium text-[#111215]">{study.affiliation}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-[#494c53]">Timeline</dt>
+                <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.09em] text-[#565961]">Timeline</dt>
                 <dd className="tabular-figs mt-1 text-[0.875rem] leading-snug font-medium text-[#111215]">{study.year}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-[#494c53]">Highlight</dt>
+                <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.09em] text-[#565961]">Highlight</dt>
                 <dd className="mt-1 text-[0.875rem] leading-snug font-semibold text-[#9a3214]">{study.impact}</dd>
               </div>
             </dl>
@@ -238,7 +241,9 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
             {activeLens && (
               <div className="mt-6 rounded-xl border border-[#111215]/12 bg-[#eae4d8] p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-xs font-medium text-[#494c53]">Key UX Tradeoff</span>
+                  <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.09em] text-[#565961]">
+                    Key UX Tradeoff
+                  </span>
                   <div
                     role="tablist"
                     aria-label="UX lens comparison"
@@ -274,9 +279,11 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
                   </div>
                 </div>
                 <div
+                  key={`${study.id}-${lensIndex}`}
                   id="ux-tabpanel"
                   role="tabpanel"
                   aria-labelledby={`ux-tab-${lensIndex}`}
+                  className="hud-stage-enter"
                 >
                   <p className="font-display mt-3 text-[1.0625rem] leading-[1.3] font-semibold text-[#111215] sm:text-lg">
                     {activeLens.headline}
@@ -351,9 +358,16 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
                 <span>Previous</span>
               </button>
 
-              <span className="hidden text-xs text-[#494c53] sm:inline">
-                {study.tags.join(', ')}
-              </span>
+              <div className="hidden flex-wrap items-center justify-center gap-1.5 sm:flex">
+                {study.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-[#111215]/12 bg-[#eae4d8]/80 px-2.5 py-0.5 text-[0.6875rem] font-medium text-[#494c53]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
 
               <button
                 type="button"

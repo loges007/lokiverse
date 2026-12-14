@@ -127,6 +127,7 @@ export function ProfileDrawerModal({
 
             <button
               type="button"
+              title="Close (Esc)"
               onClick={onClose}
               aria-label="Close panel"
               className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#111215]/22 text-[#111215] transition-colors hover:border-[#9a3214] hover:text-[#9a3214]"
@@ -305,7 +306,12 @@ export function ProfileDrawerModal({
                   <div className="rounded-2xl border border-[#111215]/12 bg-[#eae4d8] p-6">
                     <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#494c53]">Location &amp; Direct</p>
                     <p className="mt-2 text-sm font-semibold text-[#111215]">{PROFILE.location}</p>
-                    <p className="mt-1 text-sm text-[#2e3138]">{PROFILE.phone}</p>
+                    <a
+                      href={`tel:${PROFILE.phone.replace(/\s+/g, '')}`}
+                      className="mt-1 inline-flex min-h-9 items-center text-sm text-[#2e3138] underline decoration-[#111215]/25 underline-offset-4 transition-colors hover:text-[#9a3214] hover:decoration-[#9a3214]"
+                    >
+                      {PROFILE.phone}
+                    </a>
                   </div>
 
                   <div className="divide-y divide-[#111215]/12 rounded-2xl border border-[#111215]/12 bg-[#f5f1e8] px-6">

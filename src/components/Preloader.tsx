@@ -12,16 +12,16 @@ interface LoaderLine {
 
 const LOADER_BEATS: LoaderLine[] = [
   {
-    lead: 'Hi, I am Logeswar.',
+    lead: "Hi, I'm Logeswar.",
     body: 'Putting the kettle on while the ridge wakes up.',
   },
   {
-    lead: 'Thank you for stopping by.',
-    body: 'Whether you came to hire, build together, or just wander — make yourself at home.',
+    lead: 'Glad you stopped by.',
+    body: 'Whether you are hiring, building, or just exploring — make yourself at home.',
   },
   {
     lead: 'No rush on the climb.',
-    body: 'Scroll at your pace — I will meet you near the summit fire.',
+    body: 'Scroll at your pace — meet me near the summit fire.',
   },
 ];
 
@@ -84,44 +84,44 @@ export function Preloader({ onComplete }: PreloaderProps) {
         counter,
         {
           val: 100,
-          duration: 7.1,
+          duration: 4.15,
           ease: 'none',
           onUpdate: () => setPercent(Math.round(counter.val)),
         },
-        0.15,
+        0.1,
       );
 
-      // Sequential Beat 1 (0.15s -> 2.35s)
+      // Sequential Beat 1 (0.1s -> 1.38s)
       tl.fromTo(
         beatRef.current,
-        { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' },
-        0.15,
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' },
+        0.1,
       );
-      tl.to(beatRef.current, { opacity: 0, y: -8, duration: 0.4, ease: 'power2.in' }, 2.1);
+      tl.to(beatRef.current, { opacity: 0, y: -6, duration: 0.28, ease: 'power2.in' }, 1.12);
 
-      // Sequential Beat 2 (2.52s -> 4.75s)
-      tl.call(() => setBeatIdx(1), undefined, 2.52);
+      // Sequential Beat 2 (1.42s -> 2.75s)
+      tl.call(() => setBeatIdx(1), undefined, 1.42);
       tl.fromTo(
         beatRef.current,
-        { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' },
-        2.54,
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' },
+        1.44,
       );
-      tl.to(beatRef.current, { opacity: 0, y: -8, duration: 0.4, ease: 'power2.in' }, 4.5);
+      tl.to(beatRef.current, { opacity: 0, y: -6, duration: 0.28, ease: 'power2.in' }, 2.48);
 
-      // Sequential Beat 3 (4.92s -> 7.15s)
-      tl.call(() => setBeatIdx(2), undefined, 4.92);
+      // Sequential Beat 3 (2.78s -> 4.2s)
+      tl.call(() => setBeatIdx(2), undefined, 2.78);
       tl.fromTo(
         beatRef.current,
-        { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' },
-        4.94,
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.38, ease: 'power3.out' },
+        2.8,
       );
-      tl.to(beatRef.current, { opacity: 0, y: -8, duration: 0.38, ease: 'power2.in' }, 6.85);
+      tl.to(beatRef.current, { opacity: 0, y: -6, duration: 0.28, ease: 'power2.in' }, 3.92);
 
       // Calm dissolve straight into the mountain cove
-      tl.to(overlayRef.current, { opacity: 0, duration: 0.65, ease: 'power2.inOut' }, 7.15);
+      tl.to(overlayRef.current, { opacity: 0, duration: 0.5, ease: 'power2.inOut' }, 4.22);
     }, overlayRef);
 
     return () => ctx.revert();
@@ -142,9 +142,10 @@ export function Preloader({ onComplete }: PreloaderProps) {
           <button
             type="button"
             onClick={handleSkip}
+            title="Skip intro (Esc)"
             className="inline-flex min-h-10 items-center rounded-full border border-[#f2eee7]/25 px-4.5 py-1.5 text-[0.8125rem] font-medium tracking-normal text-[#f2eee7] transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a] sm:text-xs"
           >
-            Skip Intro
+            Skip
           </button>
         </div>
 
