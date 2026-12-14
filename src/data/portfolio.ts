@@ -106,7 +106,6 @@ export const CASE_STUDIES: CaseStudy[] = [
     outcomes: [
       '+15% lift in core flow engagement after field-informed hierarchy changes',
       'Shipped web and mobile MVPs predictably across tight sprint cycles',
-      'Adopted one shared variable library across 5+ cross-domain products',
     ],
     tags: ['Product Design', 'Design Systems', 'Figma Tokens', 'Web & Mobile'],
     uxStates: [
@@ -294,7 +293,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       'Paced scroll arrival across Coastal, Alpine, and Urban stays with strictly opt-in sound and an inline live rate breakdown showing nightly tariff plus fees upfront.',
     decisions: [
       'Kept sanctuary ambient audio strictly opt-in from the navigation bar.',
-      'Built an inline stay estimator displaying night count, base rate, and explicit 12% privileges math.',
+      'Built an inline stay estimator displaying night count, base rate, and explicit 12% privileges breakdown.',
     ],
     outcomes: [
       'Designed and deployed as a live interactive showcase on Netlify',

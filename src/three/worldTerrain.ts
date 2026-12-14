@@ -86,6 +86,7 @@ export interface TerrainBuildResult {
   groundHeight: (x: number, z: number) => number;
   pathDistance: (x: number, z: number) => number;
   foliageGroup: THREE.Group;
+  windUniforms: { uTime: { value: number } };
   disposables: { geos: THREE.BufferGeometry[]; mats: THREE.Material[] };
 }
 
@@ -290,12 +291,37 @@ export function buildFjordTerrain(
 
   const pineGeo = buildLayeredPineGeometry();
   geos.push(pineGeo);
+  const windUniforms = { uTime: { value: 0 } };
   const pineMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     vertexColors: true,
     roughness: 0.88,
     metalness: 0.03,
   });
+  pineMat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = windUniforms.uTime;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+         uniform float uTime;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+         #ifdef USE_INSTANCING
+           vec3 instOrigin = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
+           float treePhase = instOrigin.x * 0.21 + instOrigin.z * 0.17;
+         #else
+           float treePhase = 0.0;
+         #endif
+         float heightFactor = pow(clamp((transformed.y - 0.8) / 4.4, 0.0, 1.0), 1.45);
+         float gust = sin(uTime * 1.15 + treePhase) * 0.095 + cos(uTime * 2.15 + treePhase * 1.7) * 0.032;
+         float crossGust = cos(uTime * 0.88 + treePhase * 0.9) * 0.055;
+         transformed.x += gust * heightFactor;
+         transformed.z += crossGust * heightFactor;`,
+      );
+  };
   mats.push(pineMat);
 
   const rockGeo = new THREE.IcosahedronGeometry(1, 2);
@@ -441,6 +467,7 @@ export function buildFjordTerrain(
     groundHeight: terrainHeight,
     pathDistance,
     foliageGroup,
+    windUniforms,
     disposables: { geos, mats },
   };
 }

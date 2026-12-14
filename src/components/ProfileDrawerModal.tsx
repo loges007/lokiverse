@@ -78,7 +78,7 @@ export function ProfileDrawerModal({
       {...({ closedby: 'any' } as Record<string, string>)}
       onClose={onClose}
       aria-label="Experience, craft, and contact"
-      className="solstice-dialog max-h-[92dvh] w-[min(96vw,60rem)] overflow-hidden sm:max-h-[90svh] sm:w-[min(93vw,60rem)]"
+      className="solstice-dialog max-h-[92dvh] w-[min(96vw,66rem)] overflow-hidden sm:max-h-[90svh] sm:w-[min(93vw,66rem)]"
     >
       {open && (
         <div ref={scrollContainerRef} className="max-h-[92dvh] overflow-y-auto sm:max-h-[90svh]">
@@ -239,16 +239,18 @@ export function ProfileDrawerModal({
                   <h3 className="mt-8 border-b border-[#111215]/14 pb-3 text-[0.6875rem] font-bold uppercase tracking-[0.11em] text-[#494c53]">
                     Education
                   </h3>
-                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <div className="mt-4 grid gap-3.5 md:grid-cols-2">
                     {EDUCATION.map((ed) => (
                       <div
                         key={ed.program}
-                        className="rounded-xl border border-[#111215]/12 bg-[#eae4d8] p-4"
+                        className="rounded-xl border border-[#111215]/12 bg-[#eae4d8] p-4 sm:px-4.5 sm:py-4"
                       >
-                        <p className="font-display text-lg font-semibold text-[#111215]">
+                        <p className="font-display text-[1.0625rem] leading-snug font-semibold text-[#111215] sm:text-[1.125rem]">
                           {ed.program}
                         </p>
-                        <p className="mt-1 text-[0.8125rem] text-[#494c53] sm:text-xs">{ed.school}</p>
+                        <p className="mt-1.5 text-[0.8125rem] leading-snug text-[#494c53] sm:text-xs">
+                          {ed.school}
+                        </p>
                         <p className="tabular-figs mt-2 text-xs text-[#494c53]">{ed.period}</p>
                       </div>
                     ))}

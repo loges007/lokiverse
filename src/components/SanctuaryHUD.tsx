@@ -14,15 +14,16 @@ import {
 } from 'lucide-react';
 import { CASE_STUDIES, PROFILE, type CaseStudy } from '../data/portfolio';
 import { getIndianTimelineState, type SkyMode } from '../three/worldShaders';
-import { SANCTUARY_STOPS, type SanctuaryStop } from './SolsticeWorld3D';
+import { SANCTUARY_STOPS, type HoverAnchorState, type SanctuaryStop } from './SolsticeWorld3D';
 
 interface SanctuaryHUDProps {
   activeStop: SanctuaryStop;
   activeIndex: number;
-  hoveredStop: SanctuaryStop | null;
+  hoverAnchor: HoverAnchorState | null;
   skyMode: SkyMode;
   onToggleSkyMode: () => void;
   onGoToStop: (idx: number) => void;
+  onOpenWorkIndex: () => void;
   onOpenStudy: (study: CaseStudy) => void;
   onOpenProfileModal: (tab: 'experience' | 'contact') => void;
 }
@@ -30,10 +31,11 @@ interface SanctuaryHUDProps {
 export function SanctuaryHUD({
   activeStop,
   activeIndex,
-  hoveredStop,
+  hoverAnchor,
   skyMode,
   onToggleSkyMode,
   onGoToStop,
+  onOpenWorkIndex,
   onOpenStudy,
   onOpenProfileModal,
 }: SanctuaryHUDProps) {
@@ -98,19 +100,46 @@ export function SanctuaryHUD({
         {copied ? 'Email address copied to clipboard' : ''}
       </span>
 
-      {/* Subtle atmospheric contrast scrims ensuring crisp WCAG-grade legibility across all 24-hour IST lighting */}
+      {/* Subtle cinematic vignette + atmospheric contrast scrims ensuring crisp WCAG-grade legibility across all 24-hour IST lighting */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-20 h-32 bg-gradient-to-b from-[#060911]/78 via-[#060911]/30 to-transparent"
+        className="pointer-events-none fixed inset-0 z-[19] bg-[radial-gradient(115%_100%_at_52%_44%,transparent_44%,rgba(5,8,15,0.42)_80%,rgba(5,8,15,0.72)_100%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[25rem] bg-gradient-to-t from-[#060911]/95 via-[#060911]/64 to-transparent md:h-[26rem] md:from-[#060911]/90 md:via-[#060911]/56"
+        className="pointer-events-none fixed inset-x-0 top-0 z-20 h-32 bg-gradient-to-b from-[#060911]/82 via-[#060911]/36 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed bottom-0 left-0 z-20 hidden h-[28rem] w-[62vw] bg-[radial-gradient(75%_80%_at_10%_92%,rgba(6,9,17,0.88)_0%,rgba(6,9,17,0.48)_55%,transparent_100%)] md:block"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[26rem] bg-gradient-to-t from-[#060911]/95 via-[#060911]/68 to-transparent md:h-[27rem] md:from-[#060911]/92 md:via-[#060911]/58"
       />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed bottom-0 left-0 z-20 h-[28rem] w-full bg-[radial-gradient(85%_85%_at_14%_90%,rgba(5,8,15,0.92)_0%,rgba(5,8,15,0.62)_48%,rgba(5,8,15,0.18)_78%,transparent_100%)] md:h-[31rem] md:w-[66vw] md:bg-[radial-gradient(78%_84%_at_12%_90%,rgba(5,8,15,0.92)_0%,rgba(5,8,15,0.58)_52%,rgba(5,8,15,0.14)_80%,transparent_100%)]"
+      />
+
+      {/* Landmark-Anchored 3D Hover Tooltip (Sits cleanly above the 3D model, never crowding the headline) */}
+      {hoverAnchor && (
+        <div
+          aria-hidden="true"
+          style={{
+            transform: `translate3d(${hoverAnchor.x}px, ${hoverAnchor.y}px, 0) translate(-50%, -100%)`,
+          }}
+          className="pointer-events-none fixed top-0 left-0 z-30 hidden transition-opacity duration-150 md:block"
+        >
+          <div className="flex flex-col items-center">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#ffd28a]/45 bg-[#090d16]/86 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] text-[#ffd28a] shadow-[0_10px_28px_rgba(4,7,14,0.55)] backdrop-blur-md">
+              <span>
+                {hoverAnchor.isHearth
+                  ? 'Click Hearth · Stoke Watchfire'
+                  : `Open ${hoverAnchor.stop.label}`}
+              </span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+            <span className="h-2.5 w-px bg-gradient-to-b from-[#ffd28a]/65 to-transparent" />
+          </div>
+        </div>
+      )}
 
       <div className="hud-ink-shadow pointer-events-none fixed inset-0 z-30 flex flex-col justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-9 lg:p-11">
         {/* Asymmetric Editorial Top Bar: Clean Identity Text on Left, Frosted Interactive Pill on Right */}
@@ -160,7 +189,7 @@ export function SanctuaryHUD({
             >
               <button
                 type="button"
-                onClick={() => onGoToStop(1)}
+                onClick={onOpenWorkIndex}
                 className="inline-flex min-h-10 items-center transition-colors hover:text-[#ffd28a]"
               >
                 Work
@@ -245,17 +274,17 @@ export function SanctuaryHUD({
                 aria-label="Mobile navigation"
                 className="pointer-events-auto relative z-40 mt-2.5 rounded-2xl border border-[#f8f5ee]/16 bg-[#090d16]/94 p-4 text-[#f8f5ee] shadow-2xl backdrop-blur-xl md:hidden"
               >
-                <div className="flex items-center justify-between gap-2 border-b border-[#f8f5ee]/12 pb-3 text-[0.8125rem] text-[#cfd5e0]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#f8f5ee]/12 pb-3 text-[0.8125rem] text-[#cfd5e0]">
                   <button
                     type="button"
                     onClick={onToggleSkyMode}
                     aria-pressed={skyMode !== 'auto'}
-                    className="tabular-figs inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#f8f5ee]/16 bg-[#f8f5ee]/8 px-3 py-1 font-medium text-[#f8f5ee] active:bg-[#ffd28a] active:text-[#0a0c10]"
+                    className="tabular-figs inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#f8f5ee]/16 bg-[#f8f5ee]/8 px-2.5 py-1 text-xs font-medium text-[#f8f5ee] active:bg-[#ffd28a] active:text-[#0a0c10]"
                   >
                     {skyState.isNightPrimary ? (
-                      <Moon className="h-3.5 w-3.5 text-[#ffd28a]" aria-hidden="true" />
+                      <Moon className="h-3.5 w-3.5 shrink-0 text-[#ffd28a]" aria-hidden="true" />
                     ) : (
-                      <Sun className="h-3.5 w-3.5 text-[#ffd28a]" aria-hidden="true" />
+                      <Sun className="h-3.5 w-3.5 shrink-0 text-[#ffd28a]" aria-hidden="true" />
                     )}
                     <span>
                       {skyState.label} · {skyState.phaseName}
@@ -264,7 +293,7 @@ export function SanctuaryHUD({
                       ({skyState.isNightPrimary ? 'Day' : 'Night'})
                     </span>
                   </button>
-                  <span className="text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-[#ffd28a]">
+                  <span className="tabular-figs shrink-0 text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-[#ffd28a]">
                     {activeStop.elevation}
                   </span>
                 </div>
@@ -274,7 +303,7 @@ export function SanctuaryHUD({
                     type="button"
                     onClick={() => {
                       setMobileMenuOpen(false);
-                      onGoToStop(1);
+                      onOpenWorkIndex();
                     }}
                     className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#f8f5ee]/14 bg-[#f8f5ee]/8 text-[0.8125rem] font-semibold text-[#f8f5ee] active:bg-[#ffd28a] active:text-[#0a0c10]"
                   >
@@ -404,15 +433,15 @@ export function SanctuaryHUD({
 
         {/* High-Contrast Scannable Bottom-Left Editorial Copy */}
         <div className="mt-auto flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div key={activeStop.id} className="hud-stage-enter space-y-3.5">
-            {hoveredStop && (
-              <div className="[text-shadow:none]">
-                <p className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd28a]/35 bg-[#090d16]/72 px-3 py-1 text-[11px] font-medium tracking-[0.015em] text-[#ffd28a] shadow-[0_6px_18px_rgba(4,7,14,0.35)] backdrop-blur-md">
-                  <span>Click 3D landmark · Open {hoveredStop.label}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </p>
-              </div>
-            )}
+          <div
+            key={activeStop.id}
+            className="hud-stage-enter relative space-y-3.5"
+          >
+            {/* Soft localized radial contrast halo anchoring typography cleanly over mist or pale rock */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-4 -inset-y-4 -z-10 rounded-[2.5rem] bg-[radial-gradient(closest-side,rgba(6,9,17,0.72)_0%,rgba(6,9,17,0.34)_62%,transparent_100%)] backdrop-blur-[1.5px] [mask-image:radial-gradient(closest-side,black_45%,transparent_100%)] sm:-inset-x-6 sm:-inset-y-5"
+            />
 
             {activeStop.type === 'intro' ? (
               <div className="pointer-events-none max-w-xl space-y-3.5 text-[#f8f5ee] sm:space-y-4">
@@ -457,6 +486,13 @@ export function SanctuaryHUD({
                   </button>
                   <button
                     type="button"
+                    onClick={onOpenWorkIndex}
+                    className="inline-flex min-h-11 items-center rounded-full border border-[#f8f5ee]/28 bg-[#090d16]/62 px-4 py-2 font-semibold text-[#f8f5ee] backdrop-blur-md transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a] sm:min-h-10 [text-shadow:none]"
+                  >
+                    All 5 Works
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => onOpenProfileModal('experience')}
                     className="inline-flex min-h-11 items-center text-[#f2ede3] underline decoration-[#f8f5ee]/35 underline-offset-[5px] transition-colors hover:text-[#ffd28a] hover:decoration-[#ffd28a] sm:min-h-10"
                   >
@@ -478,7 +514,7 @@ export function SanctuaryHUD({
                   </h2>
                 </div>
 
-                <p className="max-w-[36ch] text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:max-w-[42ch] sm:text-[0.975rem] sm:leading-[1.62] sm:tracking-[-0.003em]">
+                <p className="max-w-[44ch] text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:text-[0.975rem] sm:leading-[1.62] sm:tracking-[-0.003em]">
                   {activeStudy.shortLine}
                 </p>
 
@@ -527,10 +563,10 @@ export function SanctuaryHUD({
             ) : activeStop.type === 'experience' ? (
               <div className="pointer-events-none max-w-2xl space-y-3 text-[#f8f5ee] sm:space-y-3.5">
                 <div className="space-y-1.5">
-                  <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-[#f2ede3] sm:gap-2.5 sm:tracking-[0.15em]">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-[#f2ede3] sm:gap-2.5 sm:tracking-[0.15em]">
                     <span className="tabular-figs shrink-0 text-[#ffd28a]">{activeStop.num}</span>
                     <span className="h-px w-3.5 shrink-0 bg-[#ffd28a]/55" aria-hidden="true" />
-                    <span className="truncate">
+                    <span>
                       {PROFILE.experience} · Design Systems &amp; Flows
                     </span>
                   </p>
@@ -540,7 +576,7 @@ export function SanctuaryHUD({
                   </h2>
                 </div>
 
-                <p className="max-w-[36ch] text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:max-w-[42ch] sm:text-[0.95rem] sm:leading-[1.6] sm:tracking-[-0.003em]">
+                <p className="max-w-[44ch] text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:text-[0.95rem] sm:leading-[1.6] sm:tracking-[-0.003em]">
                   Cloudrevel Innovations, Brain Quest &amp; Diggaj Coder — shaping web and mobile
                   flows, Figma tokens, and dev-ready UI.
                 </p>
@@ -576,10 +612,10 @@ export function SanctuaryHUD({
             ) : (
               <div className="pointer-events-none max-w-xl space-y-2.5 text-[#f8f5ee] sm:space-y-3">
                 <div className="space-y-1.5">
-                  <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-[#f2ede3] sm:gap-2.5 sm:tracking-[0.15em]">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-[#f2ede3] sm:gap-2.5 sm:tracking-[0.15em]">
                     <span className="tabular-figs shrink-0 text-[#ffd28a]">{activeStop.num}</span>
                     <span className="h-px w-3.5 shrink-0 bg-[#ffd28a]/55" aria-hidden="true" />
-                    <span className="truncate">{PROFILE.availability}</span>
+                    <span>{PROFILE.availability}</span>
                   </p>
 
                   <h2 className="font-display text-stop-display font-bold text-[#fbf9f4]">
@@ -587,7 +623,7 @@ export function SanctuaryHUD({
                   </h2>
                 </div>
 
-                <p className="max-w-[36ch] text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:max-w-[42ch] sm:text-[0.95rem] sm:leading-[1.6] sm:tracking-[-0.003em]">
+                <p className="max-w-[44ch] text-[0.9375rem] leading-[1.58] font-normal tracking-normal text-[#f3efe6] sm:text-[0.95rem] sm:leading-[1.6] sm:tracking-[-0.003em]">
                   Based in {PROFILE.location} — always glad to trade notes or build what comes next.
                 </p>
 

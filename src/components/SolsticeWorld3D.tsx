@@ -10,7 +10,6 @@ import {
   type SkyMode,
 } from '../three/worldShaders';
 import { buildProjectSculpture, type SculptureHandle } from '../three/projectSculptures';
-import { buildStylizedLogeswarCharacter } from '../three/stylizedDesigner';
 import { buildSummitSanctuary } from '../three/summitSanctuary';
 import {
   buildFjordTerrain,
@@ -115,6 +114,13 @@ export const SANCTUARY_STOPS: SanctuaryStop[] = [
 const EXP_STOP = SANCTUARY_STOPS.find((s) => s.type === 'experience')!;
 const CONTACT_STOP = SANCTUARY_STOPS.find((s) => s.type === 'contact')!;
 
+export interface HoverAnchorState {
+  stop: SanctuaryStop;
+  x: number;
+  y: number;
+  isHearth: boolean;
+}
+
 export interface SanctuaryBridge {
   goToStopIndex: (idx: number) => void;
   stokeWatchfire: () => void;
@@ -126,6 +132,7 @@ interface SolsticeWorld3DProps {
   skyMode: SkyMode;
   onActiveStopChange: (stop: SanctuaryStop, index: number) => void;
   onHoverStopChange?: (stop: SanctuaryStop | null) => void;
+  onHoverAnchorChange?: (anchor: HoverAnchorState | null) => void;
   onFireStoked?: () => void;
   onSelectStudy: (study: CaseStudy) => void;
   onSelectSpecialStop: (type: 'experience' | 'contact') => void;
@@ -140,6 +147,7 @@ export function SolsticeWorld3D({
   skyMode,
   onActiveStopChange,
   onHoverStopChange,
+  onHoverAnchorChange,
   onFireStoked,
   onSelectStudy,
   onSelectSpecialStop,
@@ -152,6 +160,7 @@ export function SolsticeWorld3D({
   const callbacksRef = useRef({
     onActiveStopChange,
     onHoverStopChange,
+    onHoverAnchorChange,
     onFireStoked,
     onSelectStudy,
     onSelectSpecialStop,
@@ -173,11 +182,19 @@ export function SolsticeWorld3D({
     callbacksRef.current = {
       onActiveStopChange,
       onHoverStopChange,
+      onHoverAnchorChange,
       onFireStoked,
       onSelectStudy,
       onSelectSpecialStop,
     };
-  }, [onActiveStopChange, onHoverStopChange, onFireStoked, onSelectStudy, onSelectSpecialStop]);
+  }, [
+    onActiveStopChange,
+    onHoverStopChange,
+    onHoverAnchorChange,
+    onFireStoked,
+    onSelectStudy,
+    onSelectSpecialStop,
+  ]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -470,8 +487,78 @@ export function SolsticeWorld3D({
 
     // 6. Topic + Environment Symbolic 3D Sculptural Landmarks (Clear of Causeway Path)
     const clickTargets: THREE.Object3D[] = [];
-    const plazaGeo = trackGeo(new THREE.CylinderGeometry(pavRadius, pavRadius * 0.88, 0.65, 44));
-    const plinthBaseGeo = trackGeo(new THREE.CylinderGeometry(1.75, 2.02, 0.42, 24));
+    const stopAnchorMap = new Map<string, THREE.Vector3>();
+
+    const createChamferedTerraceGeometry = (radius: number, depth = 0.72) => {
+      const pts = [
+        new THREE.Vector2(0.001, -depth),
+        new THREE.Vector2(radius * 0.78, -depth),
+        new THREE.Vector2(radius * 0.92, -depth * 0.42),
+        new THREE.Vector2(radius * 0.985, -0.09),
+        new THREE.Vector2(radius, -0.045),
+        new THREE.Vector2(radius - 0.06, 0.0),
+        new THREE.Vector2(0.001, 0.0),
+      ];
+      return trackGeo(new THREE.LatheGeometry(pts, 48));
+    };
+
+    const createChamferedPlinthGeometry = (topR: number, botR: number, height: number) => {
+      const pts = [
+        new THREE.Vector2(0.001, 0),
+        new THREE.Vector2(botR, 0),
+        new THREE.Vector2(botR - 0.04, height * 0.25),
+        new THREE.Vector2(topR + 0.05, height * 0.84),
+        new THREE.Vector2(topR - 0.03, height),
+        new THREE.Vector2(0.001, height),
+      ];
+      return trackGeo(new THREE.LatheGeometry(pts, 32));
+    };
+
+    const createBeveledBridgeGeometry = (w: number, h: number, d: number) => {
+      const shape = new THREE.Shape();
+      const hw = w / 2 - 0.05;
+      const hh = h / 2 - 0.05;
+      shape.moveTo(-hw, -hh);
+      shape.lineTo(hw, -hh);
+      shape.lineTo(hw, hh);
+      shape.lineTo(-hw, hh);
+      shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: Math.max(0.1, d - 0.1),
+        bevelEnabled: true,
+        bevelThickness: 0.05,
+        bevelSize: 0.05,
+        bevelSegments: 2,
+      });
+      geo.center();
+      return trackGeo(geo);
+    };
+
+    const aoCanvas = document.createElement('canvas');
+    aoCanvas.width = 128;
+    aoCanvas.height = 128;
+    const aoCtx = aoCanvas.getContext('2d');
+    if (aoCtx) {
+      const grad = aoCtx.createRadialGradient(64, 64, 12, 64, 64, 62);
+      grad.addColorStop(0, 'rgba(4, 7, 14, 0.62)');
+      grad.addColorStop(0.55, 'rgba(4, 7, 14, 0.26)');
+      grad.addColorStop(1, 'rgba(4, 7, 14, 0)');
+      aoCtx.fillStyle = grad;
+      aoCtx.fillRect(0, 0, 128, 128);
+    }
+    const contactAoTex = trackTex(new THREE.CanvasTexture(aoCanvas));
+    const contactAoMat = trackMat(
+      new THREE.MeshBasicMaterial({
+        map: contactAoTex,
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+
+    const plazaGeo = createChamferedTerraceGeometry(pavRadius, 0.72);
+    const plazaBrassRevealGeo = trackGeo(new THREE.TorusGeometry(pavRadius - 0.03, 0.016, 10, 48));
+    const plinthBaseGeo = createChamferedPlinthGeometry(1.76, 2.04, 0.40);
+    const bridgeSpurGeo = createBeveledBridgeGeometry(1.85, 0.52, 1.32);
 
     interface PavilionStage {
       stop: SanctuaryStop;
@@ -480,11 +567,11 @@ export function SolsticeWorld3D({
     const pavilions: PavilionStage[] = [];
 
     // Outer Cliffside Overlook Guardrail (Strictly Opposite Causeway Approach)
-    const railRadius = pavRadius - 0.14;
+    const railRadius = pavRadius - 0.16;
     const railArcStart = Math.PI + 0.08;
     const railArcSpan = Math.PI - 0.16;
-    const guardPostGeo = trackGeo(new THREE.CylinderGeometry(0.032, 0.038, 0.95, 8));
-    const guardRailGeo = trackGeo(new THREE.TorusGeometry(railRadius, 0.024, 8, 28, railArcSpan));
+    const guardPostGeo = trackGeo(new THREE.CylinderGeometry(0.032, 0.038, 0.95, 10));
+    const guardRailGeo = trackGeo(new THREE.TorusGeometry(railRadius, 0.024, 10, 32, railArcSpan));
 
     pavPositions.forEach(({ stop, pavPos, pose }) => {
       if (stop.studyIndex === undefined) return;
@@ -499,12 +586,17 @@ export function SolsticeWorld3D({
       pavilion.updateMatrixWorld(true);
       scene.add(pavilion);
 
-      // Natural Basalt Overlook Terrace + Bedrock Pier Foundation
+      // Chamfered Basalt Overlook Terrace + Brushed Brass Shadow-Gap Reveal
       const plaza = new THREE.Mesh(plazaGeo, darkBasaltMat);
-      plaza.position.y = -0.35;
+      plaza.position.y = -0.02;
       plaza.receiveShadow = true;
       plaza.castShadow = true;
       pavilion.add(plaza);
+
+      const plazaReveal = new THREE.Mesh(plazaBrassRevealGeo, bronzeGlowMat);
+      plazaReveal.rotation.x = Math.PI / 2;
+      plazaReveal.position.y = -0.065;
+      pavilion.add(plazaReveal);
 
       // Orient guardrail group so +Z points strictly back to the road spur, keeping entry 100% open
       const localRoadPt = pavilion.worldToLocal(pt.clone());
@@ -533,32 +625,45 @@ export function SolsticeWorld3D({
       }
 
       const deckSupport = new THREE.Mesh(
-        trackGeo(new THREE.CylinderGeometry(1.1, 1.9, 28, 8)),
+        trackGeo(new THREE.CylinderGeometry(1.15, 2.05, 28, 12)),
         travertineMat,
       );
-      deckSupport.position.y = -14.3;
+      deckSupport.position.y = -14.35;
       deckSupport.castShadow = true;
       pavilion.add(deckSupport);
 
+      // Soft Contact AO Shadow Ring Beneath Plinth
+      const plinthAo = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(4.5, 4.5)), contactAoMat);
+      plinthAo.rotation.x = -Math.PI / 2;
+      plinthAo.position.y = -0.012;
+      pavilion.add(plinthAo);
+
       const plinth = new THREE.Mesh(plinthBaseGeo, travertineMat);
-      plinth.position.y = 0.18;
+      plinth.position.y = -0.02;
       plinth.castShadow = true;
       plinth.receiveShadow = true;
       pavilion.add(plinth);
 
-      // Soft Warm Gallery Spotlight Catching the 3D Sculpture Silhouettes
-      const galleryWash = new THREE.PointLight(0xffe1b8, 2.35, 13, 1.6);
+      // Soft Warm Gallery Key + Cool Skylight Fill Catching the 3D Sculpture Silhouettes
+      const galleryWash = new THREE.PointLight(0xffe1b8, 2.45, 14, 1.5);
       galleryWash.position.set(-0.4, 3.85, 2.1);
       pavilion.add(galleryWash);
 
+      const sculptFill = new THREE.PointLight(0x9fc2ff, 0.95, 11, 1.6);
+      sculptFill.position.set(1.6, 2.8, -1.6);
+      pavilion.add(sculptFill);
+
       const sculpt = buildProjectSculpture(study.id, trackGeo, trackMat);
-      sculpt.group.position.set(0, 0.36, 0);
+      sculpt.group.position.set(0, 0.37, 0);
       sculpt.group.scale.setScalar(1.24);
       pavilion.add(sculpt.group);
 
+      // Store projected 3D landmark tooltip anchor slightly above sculpture crown
+      stopAnchorMap.set(stop.id, new THREE.Vector3(pavPos.x, pavPos.y + 4.2, pavPos.z));
+
       // Make the entire pavilion element (sculpture, plinth, terrace deck, railing) clickable
       pavilion.traverse((child) => {
-        if ((child as THREE.Mesh).isMesh) {
+        if ((child as THREE.Mesh).isMesh && child !== plinthAo) {
           child.userData = { stop, studyIndex: stop.studyIndex };
           clickTargets.push(child);
         }
@@ -569,14 +674,11 @@ export function SolsticeWorld3D({
         sculpture: sculpt,
       });
 
-      // Short flush bridge threshold bridging +1.82m road curb cleanly to overlook edge (+1.90m+)
-      const spur = new THREE.Mesh(
-        trackGeo(new THREE.BoxGeometry(1.75, 0.56, 1.25)),
-        darkBasaltMat,
-      );
+      // Beveled stone bridge threshold connecting causeway cleanly to overlook deck
+      const spur = new THREE.Mesh(bridgeSpurGeo, darkBasaltMat);
       spur.position.copy(pt).addScaledVector(pose.right, 2.38);
-      spur.position.y = pt.y - 0.30;
-      spur.lookAt(pavPos.x, pt.y - 0.30, pavPos.z);
+      spur.position.y = pt.y - 0.28;
+      spur.lookAt(pavPos.x, pt.y - 0.28, pavPos.z);
       spur.receiveShadow = true;
       spur.castShadow = true;
       scene.add(spur);
@@ -590,91 +692,137 @@ export function SolsticeWorld3D({
     scene.add(chronicleGroup);
 
     const chronDeck = new THREE.Mesh(
-      trackGeo(new THREE.CylinderGeometry(chronRadius, chronRadius * 0.89, 0.75, 36)),
+      createChamferedTerraceGeometry(chronRadius, 0.78),
       darkBasaltMat,
     );
-    chronDeck.position.y = -0.35;
+    chronDeck.position.y = -0.02;
     chronDeck.receiveShadow = true;
     chronDeck.castShadow = true;
     chronicleGroup.add(chronDeck);
 
+    const chronReveal = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(chronRadius - 0.03, 0.018, 10, 56)),
+      bronzeGlowMat,
+    );
+    chronReveal.rotation.x = Math.PI / 2;
+    chronReveal.position.y = -0.068;
+    chronicleGroup.add(chronReveal);
+
     const chronSpur = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(2.1, 0.56, 1.25)),
+      createBeveledBridgeGeometry(2.1, 0.52, 1.32),
       darkBasaltMat,
     );
     chronSpur.position.copy(expPose.pt).addScaledVector(expPose.right, 2.38);
-    chronSpur.position.y = expPose.pt.y - 0.30;
-    chronSpur.lookAt(expPlazaPos.x, expPose.pt.y - 0.30, expPlazaPos.z);
+    chronSpur.position.y = expPose.pt.y - 0.28;
+    chronSpur.lookAt(expPlazaPos.x, expPose.pt.y - 0.28, expPlazaPos.z);
     chronSpur.receiveShadow = true;
     chronSpur.castShadow = true;
     scene.add(chronSpur);
 
     const chronSupport = new THREE.Mesh(
-      trackGeo(new THREE.CylinderGeometry(2.1, 3.2, 26, 12)),
+      trackGeo(new THREE.CylinderGeometry(2.15, 3.3, 26, 16)),
       travertineMat,
     );
-    chronSupport.position.y = -13.4;
+    chronSupport.position.y = -13.45;
     chronSupport.castShadow = true;
     chronicleGroup.add(chronSupport);
 
     const chronTrim = new THREE.Mesh(
-      trackGeo(new THREE.TorusGeometry(chronRadius - 0.08, 0.03, 8, 48)),
+      trackGeo(new THREE.TorusGeometry(chronRadius - 0.11, 0.024, 10, 56)),
       cedarMat,
     );
     chronTrim.rotation.x = Math.PI / 2;
-    chronTrim.position.y = 0.03;
+    chronTrim.position.y = -0.005;
     chronicleGroup.add(chronTrim);
 
-    // Three Carved Basalt & Cedar Milestone Cairns (Diggaj Coder, Brain Quest, Cloudrevel Innovations)
-    [-0.1, 0.65, 1.4].forEach((ox, idx) => {
-      const h = 2.6 + idx * 0.85;
-      const obelisk = new THREE.Mesh(
-        trackGeo(new THREE.CylinderGeometry(0.24, 0.36, h, 4)),
+    // Three Centered Chamfered Octagonal Architectural Milestone Stelae (Diggaj Coder, Brain Quest, Cloudrevel Innovations)
+    const steleWarmMat = trackMat(new THREE.MeshBasicMaterial({ color: 0xf6c27b, toneMapped: false }));
+    [-1.15, 0.0, 1.15].forEach((ox, idx) => {
+      const h = 2.65 + idx * 0.85;
+      const oz = -0.35 + Math.abs(ox) * 0.28;
+
+      const steleAo = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(1.25, 1.25)), contactAoMat);
+      steleAo.rotation.x = -Math.PI / 2;
+      steleAo.position.set(ox, -0.01, oz);
+      chronicleGroup.add(steleAo);
+
+      const basePlinth = new THREE.Mesh(
+        createChamferedPlinthGeometry(0.40, 0.48, 0.2),
+        darkBasaltMat,
+      );
+      basePlinth.position.set(ox, -0.02, oz);
+      basePlinth.castShadow = true;
+      basePlinth.receiveShadow = true;
+      chronicleGroup.add(basePlinth);
+
+      const shaft = new THREE.Mesh(
+        trackGeo(new THREE.CylinderGeometry(0.26, 0.34, h, 8)),
         travertineMat,
       );
-      obelisk.position.set(ox, h / 2, -0.55 + Math.abs(ox - 0.65) * 0.22);
-      obelisk.rotation.y = Math.PI / 4;
-      obelisk.castShadow = true;
-      obelisk.receiveShadow = true;
-      chronicleGroup.add(obelisk);
+      shaft.position.set(ox, 0.18 + h / 2, oz);
+      shaft.rotation.y = Math.PI / 8;
+      shaft.castShadow = true;
+      shaft.receiveShadow = true;
+      chronicleGroup.add(shaft);
+
+      // Subtle vertical warm brass light reveal on front facet
+      const inlay = new THREE.Mesh(
+        trackGeo(new THREE.BoxGeometry(0.036, h * 0.64, 0.026)),
+        steleWarmMat,
+      );
+      inlay.position.set(ox, 0.26 + h * 0.46, oz + 0.285);
+      chronicleGroup.add(inlay);
+
+      const brassCollar = new THREE.Mesh(
+        trackGeo(new THREE.CylinderGeometry(0.28, 0.27, 0.06, 8)),
+        bronzeGlowMat,
+      );
+      brassCollar.rotation.y = Math.PI / 8;
+      brassCollar.position.set(ox, 0.18 + h + 0.02, oz);
+      chronicleGroup.add(brassCollar);
 
       const timberCap = new THREE.Mesh(
-        trackGeo(new THREE.CylinderGeometry(0.28, 0.24, 0.14, 4)),
+        trackGeo(new THREE.CylinderGeometry(0.22, 0.29, 0.14, 8)),
         cedarMat,
       );
-      timberCap.rotation.y = Math.PI / 4;
-      timberCap.position.set(ox, h + 0.06, -0.55 + Math.abs(ox - 0.65) * 0.22);
+      timberCap.rotation.y = Math.PI / 8;
+      timberCap.position.set(ox, 0.18 + h + 0.11, oz);
       chronicleGroup.add(timberCap);
     });
 
-    // Sculpted 3D Character of Logeswar S with Portrait Likeness & Happy Greeting Smile
-    const logeswarRig = buildStylizedLogeswarCharacter(trackGeo, trackMat, trackTex);
-    logeswarRig.group.scale.setScalar(1.42);
-    logeswarRig.group.position.set(-1.35, 0.0, 1.05);
-    logeswarRig.group.rotation.y = 0.22;
-    chronicleGroup.add(logeswarRig.group);
+    // Subtle inlaid brushed-brass arc anchoring the three stelae
+    const chronCompassRing = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(2.15, 0.018, 8, 48)),
+      bronzeGlowMat,
+    );
+    chronCompassRing.rotation.x = Math.PI / 2;
+    chronCompassRing.position.set(0, -0.005, 0.1);
+    chronicleGroup.add(chronCompassRing);
 
-    // Make the entire Experience stop element (terrace deck, milestone cairns, and portrait monolith) clickable
+    stopAnchorMap.set(EXP_STOP.id, new THREE.Vector3(expPlazaPos.x, expPlazaPos.y + 4.35, expPlazaPos.z));
+
+    // Make the entire Experience stop element (terrace deck and milestone stelae) clickable
     chronicleGroup.traverse((child) => {
-      if ((child as THREE.Mesh).isMesh) {
+      if ((child as THREE.Mesh).isMesh && (child as THREE.Mesh).material !== contactAoMat) {
         child.userData = { stop: EXP_STOP };
         clickTargets.push(child);
       }
     });
 
-    // Warm key fill & cool silhouette rim separating Stop 07 Logeswar statue from the misty valley
-    const characterFill = new THREE.PointLight(0xffe1bc, 2.9, 10, 1.5);
-    characterFill.position.set(-1.35, 2.85, 3.3);
-    chronicleGroup.add(characterFill);
+    // Warm key fill & cool silhouette rim illuminating the architectural stelae
+    const chronicleFill = new THREE.PointLight(0xffe1bc, 2.85, 12, 1.45);
+    chronicleFill.position.set(-0.6, 3.1, 3.4);
+    chronicleGroup.add(chronicleFill);
 
-    const characterRim = new THREE.PointLight(0x9fc2ff, 1.75, 9, 1.6);
-    characterRim.position.set(-2.1, 3.1, -2.0);
-    chronicleGroup.add(characterRim);
+    const chronicleRim = new THREE.PointLight(0x9fc2ff, 1.8, 11, 1.55);
+    chronicleRim.position.set(1.8, 3.4, -2.2);
+    chronicleGroup.add(chronicleRim);
 
     // 8. Stop 08: Alpine Summit Sanctuary (Mirror Pool, Double-Tier Pavilion, Swaying Lanterns, Kettle & Watchfire)
     const summitSanctuary = buildSummitSanctuary(trackGeo, trackMat);
     summitSanctuary.group.position.copy(summitPos);
     scene.add(summitSanctuary.group);
+    stopAnchorMap.set(CONTACT_STOP.id, new THREE.Vector3(summitPos.x, summitPos.y + 4.6, summitPos.z - 1.5));
 
     const hearthSet = new Set(summitSanctuary.hearthTargets);
     summitSanctuary.group.traverse((child) => {
@@ -753,6 +901,7 @@ export function SolsticeWorld3D({
 
     // 10. Scroll, Keyboard, Touch & Hover/Click Spline Navigation
     let targetU = SANCTUARY_STOPS[0].u;
+    let smoothedU = targetU;
     let currentU = targetU;
     let touchVelocityU = 0;
     let mouseNX = 0;
@@ -761,6 +910,24 @@ export function SolsticeWorld3D({
     let smoothMY = 0;
     let activeIdx = 0;
     let hoveredStudyIndex: number | null = null;
+    let hoveredStopId: string | null = null;
+    let hoveredIsHearth = false;
+    let lastAnchorKey = '';
+    const projVec = new THREE.Vector3();
+
+    const clearHoverState = () => {
+      domEl.style.cursor = 'default';
+      hoveredStudyIndex = null;
+      hoveredIsHearth = false;
+      if (hoveredStopId !== null) {
+        hoveredStopId = null;
+        callbacksRef.current.onHoverStopChange?.(null);
+      }
+      if (lastAnchorKey !== '') {
+        lastAnchorKey = '';
+        callbacksRef.current.onHoverAnchorChange?.(null);
+      }
+    };
 
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
@@ -771,6 +938,7 @@ export function SolsticeWorld3D({
         const clamped = Math.max(0, Math.min(SANCTUARY_STOPS.length - 1, idx));
         touchVelocityU = 0;
         targetU = SANCTUARY_STOPS[clamped].u;
+        clearHoverState();
       },
       stokeWatchfire: () => {
         summitSanctuary.stokeFire();
@@ -781,6 +949,7 @@ export function SolsticeWorld3D({
       if (modalOpenRef.current || !readyRef.current) return;
       e.preventDefault();
       touchVelocityU = 0;
+      clearHoverState();
       const rawDelta = e.deltaMode === 1 ? e.deltaY * 26 : e.deltaY;
       const clampedDelta = THREE.MathUtils.clamp(rawDelta, -85, 85);
       targetU = THREE.MathUtils.clamp(targetU + clampedDelta * 0.000125, 0.015, 0.975);
@@ -793,6 +962,7 @@ export function SolsticeWorld3D({
       if (modalOpenRef.current || !readyRef.current || e.touches.length === 0) return;
       touchActive = true;
       touchVelocityU = 0;
+      clearHoverState();
       touchStartY = e.touches[0].clientY;
       lastTouchTime = performance.now();
     };
@@ -869,9 +1039,8 @@ export function SolsticeWorld3D({
       }
     };
 
-    let hoveredStopId: string | null = null;
-
     const getActiveInteractiveHit = () => {
+      if (Math.abs(targetU - currentU) > 0.008) return null;
       const currentStop = SANCTUARY_STOPS[activeIdx];
       if (!currentStop || currentStop.type === 'intro') return null;
 
@@ -901,19 +1070,19 @@ export function SolsticeWorld3D({
         if (hitInfo) {
           domEl.style.cursor = 'pointer';
           hoveredStudyIndex = hitInfo.stop.studyIndex ?? null;
+          hoveredIsHearth = hitInfo.isHearth;
           if (hitInfo.stop.id !== hoveredStopId) {
             hoveredStopId = hitInfo.stop.id;
             callbacksRef.current.onHoverStopChange?.(hitInfo.stop);
           }
         } else {
-          domEl.style.cursor = 'default';
-          hoveredStudyIndex = null;
-          if (hoveredStopId !== null) {
-            hoveredStopId = null;
-            callbacksRef.current.onHoverStopChange?.(null);
-          }
+          clearHoverState();
         }
       }
+    };
+
+    const onPointerLeave = () => {
+      clearHoverState();
     };
 
     const onClick = (e: MouseEvent) => {
@@ -944,6 +1113,7 @@ export function SolsticeWorld3D({
     domEl.addEventListener('touchend', onTouchEnd, { passive: true });
     domEl.addEventListener('touchcancel', onTouchEnd, { passive: true });
     domEl.addEventListener('pointermove', onPointerMove, { passive: true });
+    domEl.addEventListener('pointerleave', onPointerLeave, { passive: true });
     domEl.addEventListener('click', onClick);
     window.addEventListener('keydown', onKeyDown);
 
@@ -1000,6 +1170,7 @@ export function SolsticeWorld3D({
       prevNow = now;
       const t = (now - start) * 0.001;
       if (prefersReduced) {
+        smoothedU = targetU;
         currentU = targetU;
         smoothMX = 0;
         smoothMY = 0;
@@ -1010,11 +1181,18 @@ export function SolsticeWorld3D({
           touchVelocityU *= Math.exp(-8.2 * dt);
           if (targetU <= 0.015 || targetU >= 0.975) touchVelocityU = 0;
         }
-        const camAlpha = 1 - Math.exp(-7.2 * dt);
-        const pointerAlpha = 1 - Math.exp(-5.0 * dt);
-        currentU += (targetU - currentU) * camAlpha;
+        // Dual-stage critically-damped Steadicam smoothing
+        const stage1Alpha = 1 - Math.exp(-6.2 * dt);
+        const stage2Alpha = 1 - Math.exp(-5.4 * dt);
+        const pointerAlpha = 1 - Math.exp(-4.4 * dt);
+        smoothedU += (targetU - smoothedU) * stage1Alpha;
+        currentU += (smoothedU - currentU) * stage2Alpha;
         smoothMX += (mouseNX - smoothMX) * pointerAlpha;
         smoothMY += (mouseNY - smoothMY) * pointerAlpha;
+      }
+
+      if (Math.abs(targetU - currentU) > 0.008 && hoveredStopId !== null) {
+        clearHoverState();
       }
 
       // Poll live Indian Standard Time every 2 seconds, or immediately on manual Night/Day toggle
@@ -1073,8 +1251,8 @@ export function SolsticeWorld3D({
       waterMat.uniforms.uNight.value = blendNight;
       waterMat.uniforms.uFogColor.value.copy(fogColor);
 
+      terrain.windUniforms.uTime.value = prefersReduced ? 0 : t;
       emberMat.uniforms.uTime.value = prefersReduced ? 0 : t;
-      logeswarRig.animate(t, prefersReduced, hoveredStopId === EXP_STOP.id);
       summitSanctuary.animate(t, dt, prefersReduced, hoveredStopId === CONTACT_STOP.id);
 
       // Nearest Stop Detection for HUD Sync
@@ -1089,22 +1267,50 @@ export function SolsticeWorld3D({
       }
       if (nearestIdx !== activeIdx) {
         activeIdx = nearestIdx;
+        clearHoverState();
         callbacksRef.current.onActiveStopChange(SANCTUARY_STOPS[activeIdx], activeIdx);
       }
 
       // Smooth Spline Camera Pose + Subtle Parallax Framing
       const pose = getCameraPoseAt(currentU);
-      const breath = prefersReduced ? 0 : Math.sin(t * 0.5) * 0.04;
+      const breath = prefersReduced ? 0 : Math.sin(t * 0.5) * 0.036;
       camera.position.set(
-        pose.eye.x + smoothMX * 0.55,
-        pose.eye.y + smoothMY * 0.25 + breath,
+        pose.eye.x + smoothMX * 0.52,
+        pose.eye.y + smoothMY * 0.24 + breath,
         pose.eye.z,
       );
       camera.lookAt(
-        pose.lookAt.x + smoothMX * 0.75,
-        pose.lookAt.y + smoothMY * 0.2,
+        pose.lookAt.x + smoothMX * 0.72,
+        pose.lookAt.y + smoothMY * 0.18,
         pose.lookAt.z,
       );
+
+      // Project hovered 3D landmark anchor into viewport space so prompt attaches cleanly to the 3D landmark
+      if (hoveredStopId !== null && !modalOpenRef.current) {
+        const currentStop = SANCTUARY_STOPS[activeIdx];
+        const worldAnchor = currentStop ? stopAnchorMap.get(currentStop.id) : undefined;
+        if (currentStop && worldAnchor && currentStop.id === hoveredStopId) {
+          projVec.copy(worldAnchor).project(camera);
+          if (projVec.z < 1) {
+            const viewW = domEl.clientWidth || initW;
+            const viewH = domEl.clientHeight || initH;
+            const rawX = (projVec.x * 0.5 + 0.5) * viewW;
+            const rawY = (-projVec.y * 0.5 + 0.5) * viewH;
+            const x = Math.round(THREE.MathUtils.clamp(rawX, 120, Math.max(140, viewW - 120)));
+            const y = Math.round(THREE.MathUtils.clamp(rawY, 84, Math.max(120, viewH - 160)));
+            const nextKey = `${currentStop.id}:${hoveredIsHearth ? 1 : 0}:${x}:${y}`;
+            if (nextKey !== lastAnchorKey) {
+              lastAnchorKey = nextKey;
+              callbacksRef.current.onHoverAnchorChange?.({
+                stop: currentStop,
+                x,
+                y,
+                isHearth: hoveredIsHearth,
+              });
+            }
+          }
+        }
+      }
 
       // Keep sky dome centered on camera & directional shadow frustum riding along with climber
       skyDome.position.copy(camera.position);
@@ -1156,6 +1362,7 @@ export function SolsticeWorld3D({
       domEl.removeEventListener('touchend', onTouchEnd);
       domEl.removeEventListener('touchcancel', onTouchEnd);
       domEl.removeEventListener('pointermove', onPointerMove);
+      domEl.removeEventListener('pointerleave', onPointerLeave);
       domEl.removeEventListener('click', onClick);
       window.removeEventListener('keydown', onKeyDown);
 

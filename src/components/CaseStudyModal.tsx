@@ -298,7 +298,7 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
                 <h3 className="text-[0.6875rem] font-bold uppercase tracking-[0.11em] text-[#0e0f12] sm:col-span-3 sm:tracking-[0.12em]">
                   Background
                 </h3>
-                <p className="max-w-[60ch] text-[0.9375rem] leading-[1.68] font-normal tracking-normal text-[#2e3138] sm:col-span-9 sm:tracking-[-0.003em]">
+                <p className="text-[0.9375rem] leading-[1.68] font-normal tracking-normal text-[#2e3138] sm:col-span-9 sm:tracking-[-0.003em]">
                   {study.context}
                 </p>
               </div>
@@ -307,7 +307,7 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
                 <h3 className="text-[0.6875rem] font-bold uppercase tracking-[0.11em] text-[#0e0f12] sm:col-span-3 sm:tracking-[0.12em]">
                   Problem
                 </h3>
-                <p className="max-w-[60ch] text-[0.9375rem] leading-[1.68] font-normal tracking-normal text-[#2e3138] sm:col-span-9 sm:tracking-[-0.003em]">
+                <p className="text-[0.9375rem] leading-[1.68] font-normal tracking-normal text-[#2e3138] sm:col-span-9 sm:tracking-[-0.003em]">
                   {study.problem}
                 </p>
               </div>
@@ -316,8 +316,17 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
                 <h3 className="text-[0.6875rem] font-bold uppercase tracking-[0.11em] text-[#0e0f12] sm:col-span-3 sm:tracking-[0.12em]">
                   Approach
                 </h3>
-                <p className="max-w-[60ch] text-[0.9375rem] leading-[1.68] font-normal tracking-normal text-[#2e3138] sm:col-span-9 sm:tracking-[-0.003em]">
+                <p className="text-[0.9375rem] leading-[1.68] font-normal tracking-normal text-[#2e3138] sm:col-span-9 sm:tracking-[-0.003em]">
                   {study.approach}
+                </p>
+              </div>
+
+              <div className="grid gap-1.5 sm:grid-cols-12 sm:items-center sm:gap-8">
+                <span className="text-[0.6875rem] font-bold uppercase tracking-[0.11em] text-[#9a3214] sm:col-span-3 sm:tracking-[0.12em]">
+                  Key Highlight
+                </span>
+                <p className="font-display border-l-2 border-[#9a3214] bg-[#eae4d8]/65 px-4 py-2.5 text-[1rem] leading-[1.48] font-semibold text-[#111215] sm:col-span-9 sm:text-[1.0625rem]">
+                  {study.tradeoffShort}
                 </p>
               </div>
 
@@ -325,7 +334,7 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
                 <h3 className="text-[0.6875rem] font-bold uppercase tracking-[0.11em] text-[#0e0f12] sm:col-span-3 sm:tracking-[0.12em]">
                   Decisions
                 </h3>
-                <ul className="max-w-[60ch] list-disc space-y-2.5 pl-5 marker:text-[#9a3214] sm:col-span-9 sm:space-y-2">
+                <ul className="list-disc space-y-2.5 pl-5 marker:text-[#9a3214] sm:col-span-9 sm:space-y-2">
                   {study.decisions.map((d) => (
                     <li key={d} className="text-[0.9375rem] leading-[1.68] font-normal tracking-normal text-[#2e3138] sm:tracking-[-0.003em]">
                       {d}
@@ -338,7 +347,7 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
                 <h3 className="text-[0.6875rem] font-bold uppercase tracking-[0.11em] text-[#0e0f12] sm:col-span-3 sm:tracking-[0.12em]">
                   Outcomes
                 </h3>
-                <ul className="max-w-[60ch] list-disc space-y-2.5 pl-5 marker:text-[#9a3214] sm:col-span-9 sm:space-y-2">
+                <ul className="list-disc space-y-2.5 pl-5 marker:text-[#9a3214] sm:col-span-9 sm:space-y-2">
                   {study.outcomes.map((o) => (
                     <li key={o} className="text-[0.9375rem] font-medium leading-[1.68] tracking-normal text-[#111215] sm:tracking-[-0.003em]">
                       {o}

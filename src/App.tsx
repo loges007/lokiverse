@@ -6,11 +6,13 @@ import { Preloader } from './components/Preloader';
 import {
   SolsticeWorld3D,
   SANCTUARY_STOPS,
+  type HoverAnchorState,
   type SanctuaryBridge,
   type SanctuaryStop,
 } from './components/SolsticeWorld3D';
 import { SanctuaryHUD } from './components/SanctuaryHUD';
 import { CaseStudyModal } from './components/CaseStudyModal';
+import { WorkIndexModal } from './components/WorkIndexModal';
 import { ProfileDrawerModal, type ProfileModalTab } from './components/ProfileDrawerModal';
 import { SemanticPortfolioIndex } from './components/SemanticPortfolioIndex';
 
@@ -18,7 +20,8 @@ export function App() {
   const [loaderDone, setLoaderDone] = useState(false);
   const [activeStop, setActiveStop] = useState<SanctuaryStop>(SANCTUARY_STOPS[0]);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [hoveredStop, setHoveredStop] = useState<SanctuaryStop | null>(null);
+  const [hoverAnchor, setHoverAnchor] = useState<HoverAnchorState | null>(null);
+  const [workIndexOpen, setWorkIndexOpen] = useState(false);
   const [activeStudy, setActiveStudy] = useState<CaseStudy | null>(null);
   const [profileTab, setProfileTab] = useState<ProfileModalTab | null>(null);
   const [skyMode, setSkyMode] = useState<SkyMode>('auto');
@@ -99,7 +102,13 @@ export function App() {
     setActiveStudy(CASE_STUDIES[nextIndex]);
   };
 
-  const modalOpen = Boolean(activeStudy || profileTab);
+  const modalOpen = Boolean(activeStudy || profileTab || workIndexOpen);
+
+  useEffect(() => {
+    if (modalOpen) {
+      setHoverAnchor(null);
+    }
+  }, [modalOpen]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -116,7 +125,7 @@ export function App() {
             modalOpen={modalOpen}
             skyMode={skyMode}
             onActiveStopChange={handleActiveStopChange}
-            onHoverStopChange={setHoveredStop}
+            onHoverAnchorChange={setHoverAnchor}
             onSelectStudy={setActiveStudy}
             onSelectSpecialStop={(type) => setProfileTab(type)}
             bridgeRef={bridgeRef}
@@ -125,16 +134,25 @@ export function App() {
           <SanctuaryHUD
             activeStop={activeStop}
             activeIndex={activeIndex}
-            hoveredStop={hoveredStop}
+            hoverAnchor={hoverAnchor}
             skyMode={skyMode}
             onToggleSkyMode={handleToggleSkyMode}
             onGoToStop={handleGoToStop}
+            onOpenWorkIndex={() => setWorkIndexOpen(true)}
             onOpenStudy={setActiveStudy}
             onOpenProfileModal={setProfileTab}
           />
         </main>
 
         <SemanticPortfolioIndex />
+
+        <WorkIndexModal
+          open={workIndexOpen}
+          onClose={() => setWorkIndexOpen(false)}
+          onSelectStudy={setActiveStudy}
+          onJumpToStop={handleGoToStop}
+          onOpenExperience={() => setProfileTab('experience')}
+        />
 
         <CaseStudyModal
           study={activeStudy}
