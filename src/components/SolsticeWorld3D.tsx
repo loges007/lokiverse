@@ -187,6 +187,9 @@ export function SolsticeWorld3D({
     const initW = Math.max(rect.width, 1);
     const initH = Math.max(rect.height, 1);
     const isSmall = initW < 768;
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    const isMobilePerf = isSmall || isCoarsePointer;
+    let viewportH = initH;
 
     const scene = new THREE.Scene();
     const fogColor = new THREE.Color(0x162238);
@@ -206,13 +209,13 @@ export function SolsticeWorld3D({
       antialias: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobilePerf ? 1.35 : 2));
     renderer.setSize(initW, initH);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.AgXToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = isMobilePerf ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
     // Subtle PBR Studio Reflection Probe for Bronze, Obsidian Stone & Water
@@ -249,7 +252,8 @@ export function SolsticeWorld3D({
 
     const sunLight = new THREE.DirectionalLight(0xffcf9e, 2.5);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(2048, 2048);
+    const shadowSize = isMobilePerf ? 1024 : 2048;
+    sunLight.shadow.mapSize.set(shadowSize, shadowSize);
     sunLight.shadow.camera.near = 5;
     sunLight.shadow.camera.far = 220;
     const d = 48;
@@ -342,13 +346,13 @@ export function SolsticeWorld3D({
     const summitPos = ascentCurve.getPointAt(1.0);
     clearances.push({ x: summitPos.x, y: summitPos.y, z: summitPos.z, radius: 10.6 });
 
-    const terrain = buildFjordTerrain(ascentCurve, clearances);
+    const terrain = buildFjordTerrain(ascentCurve, clearances, isMobilePerf);
     scene.add(terrain.terrainMesh);
     scene.add(terrain.foliageGroup);
     trackedGeos.push(...terrain.disposables.geos);
     trackedMats.push(...terrain.disposables.mats);
 
-    const causeway = buildStoneCauseway(ascentCurve, trackedGeos, trackedMats);
+    const causeway = buildStoneCauseway(ascentCurve, trackedGeos, trackedMats, isMobilePerf);
     scene.add(causeway);
 
     // 4. Mirror-Deep Fjord Cove Water (y = 0)
@@ -677,7 +681,7 @@ export function SolsticeWorld3D({
     });
 
     // 9. Living Canyon Atmospheric Particles (Crisp Radial Bokeh Glows + Gliding Birds)
-    const emberCount = 220;
+    const emberCount = isMobilePerf ? 110 : 220;
     const emberPos = new Float32Array(emberCount * 3);
     const emberPhase = new Float32Array(emberCount);
     const emberScale = new Float32Array(emberCount);
@@ -743,6 +747,7 @@ export function SolsticeWorld3D({
     // 10. Scroll, Keyboard, Touch & Hover/Click Spline Navigation
     let targetU = SANCTUARY_STOPS[0].u;
     let currentU = targetU;
+    let touchVelocityU = 0;
     let mouseNX = 0;
     let mouseNY = 0;
     let smoothMX = 0;
@@ -757,6 +762,7 @@ export function SolsticeWorld3D({
     bridgeRef.current = {
       goToStopIndex: (idx: number) => {
         const clamped = Math.max(0, Math.min(SANCTUARY_STOPS.length - 1, idx));
+        touchVelocityU = 0;
         targetU = SANCTUARY_STOPS[clamped].u;
       },
       stokeWatchfire: () => {
@@ -767,22 +773,46 @@ export function SolsticeWorld3D({
     const onWheel = (e: WheelEvent) => {
       if (modalOpenRef.current || !readyRef.current) return;
       e.preventDefault();
+      touchVelocityU = 0;
       const rawDelta = e.deltaMode === 1 ? e.deltaY * 26 : e.deltaY;
       const clampedDelta = THREE.MathUtils.clamp(rawDelta, -85, 85);
       targetU = THREE.MathUtils.clamp(targetU + clampedDelta * 0.000125, 0.015, 0.975);
     };
 
     let touchStartY = 0;
+    let lastTouchTime = 0;
+    let touchActive = false;
     const onTouchStart = (e: TouchEvent) => {
-      if (modalOpenRef.current || !readyRef.current) return;
+      if (modalOpenRef.current || !readyRef.current || e.touches.length === 0) return;
+      touchActive = true;
+      touchVelocityU = 0;
       touchStartY = e.touches[0].clientY;
+      lastTouchTime = performance.now();
     };
     const onTouchMove = (e: TouchEvent) => {
-      if (modalOpenRef.current || !readyRef.current) return;
-      const dy = touchStartY - e.touches[0].clientY;
-      touchStartY = e.touches[0].clientY;
-      const clampedDy = THREE.MathUtils.clamp(dy, -75, 75);
-      targetU = THREE.MathUtils.clamp(targetU + clampedDy * 0.00022, 0.015, 0.975);
+      if (modalOpenRef.current || !readyRef.current || e.touches.length === 0) return;
+      const nowTouch = performance.now();
+      const touchY = e.touches[0].clientY;
+      const dy = touchStartY - touchY;
+      touchStartY = touchY;
+
+      const dtTouch = Math.max((nowTouch - lastTouchTime) * 0.001, 0.004);
+      lastTouchTime = nowTouch;
+
+      // Responsive touch scaling: ~1 crisp thumb swipe advances ~1 trail stop cleanly
+      const pxToU = Math.max(0.00062, 0.56 / Math.max(viewportH, 520));
+      const clampedDy = THREE.MathUtils.clamp(dy, -120, 120);
+      const stepU = clampedDy * pxToU;
+      targetU = THREE.MathUtils.clamp(targetU + stepU, 0.015, 0.975);
+
+      const instVel = THREE.MathUtils.clamp(stepU / dtTouch, -0.45, 0.45);
+      touchVelocityU = touchVelocityU * 0.45 + instVel * 0.55;
+    };
+    const onTouchEnd = () => {
+      touchActive = false;
+      if (performance.now() - lastTouchTime > 90) {
+        touchVelocityU = 0;
+      }
     };
 
     const nearestStopIndexTo = (uVal: number) => {
@@ -852,6 +882,7 @@ export function SolsticeWorld3D({
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' || isCoarsePointer) return;
       const r = domEl.getBoundingClientRect();
       pointerNDC.x = ((e.clientX - r.left) / Math.max(r.width, 1)) * 2 - 1;
       pointerNDC.y = -((e.clientY - r.top) / Math.max(r.height, 1)) * 2 + 1;
@@ -903,6 +934,8 @@ export function SolsticeWorld3D({
     domEl.addEventListener('wheel', onWheel, { passive: false });
     domEl.addEventListener('touchstart', onTouchStart, { passive: true });
     domEl.addEventListener('touchmove', onTouchMove, { passive: true });
+    domEl.addEventListener('touchend', onTouchEnd, { passive: true });
+    domEl.addEventListener('touchcancel', onTouchEnd, { passive: true });
     domEl.addEventListener('pointermove', onPointerMove, { passive: true });
     domEl.addEventListener('click', onClick);
     window.addEventListener('keydown', onKeyDown);
@@ -911,6 +944,9 @@ export function SolsticeWorld3D({
       const r = container.getBoundingClientRect();
       const nw = Math.max(r.width, 1);
       const nh = Math.max(r.height, 1);
+      viewportH = nh;
+      const smallNow = nw < 768 || window.matchMedia('(pointer: coarse)').matches;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, smallNow ? 1.35 : 2));
       camera.fov = getFov(nw, nh);
       camera.aspect = nw / nh;
       camera.updateProjectionMatrix();
@@ -935,6 +971,12 @@ export function SolsticeWorld3D({
         return;
       }
 
+      if (modalOpenRef.current) {
+        prevNow = now;
+        rafId = requestAnimationFrame(animate);
+        return;
+      }
+
       const dt = Math.min(Math.max((now - prevNow) * 0.001, 0), 0.05);
       prevNow = now;
       const t = (now - start) * 0.001;
@@ -942,10 +984,18 @@ export function SolsticeWorld3D({
         currentU = targetU;
         smoothMX = 0;
         smoothMY = 0;
+        touchVelocityU = 0;
       } else {
-        currentU += (targetU - currentU) * 0.056;
-        smoothMX += (mouseNX - smoothMX) * 0.052;
-        smoothMY += (mouseNY - smoothMY) * 0.052;
+        if (!touchActive && Math.abs(touchVelocityU) > 0.0005) {
+          targetU = THREE.MathUtils.clamp(targetU + touchVelocityU * dt, 0.015, 0.975);
+          touchVelocityU *= Math.exp(-6.5 * dt);
+          if (targetU <= 0.015 || targetU >= 0.975) touchVelocityU = 0;
+        }
+        const camAlpha = 1 - Math.exp(-7.5 * dt);
+        const pointerAlpha = 1 - Math.exp(-5.0 * dt);
+        currentU += (targetU - currentU) * camAlpha;
+        smoothMX += (mouseNX - smoothMX) * pointerAlpha;
+        smoothMY += (mouseNY - smoothMY) * pointerAlpha;
       }
 
       // Poll live Indian Standard Time every 2 seconds
@@ -1071,6 +1121,8 @@ export function SolsticeWorld3D({
       domEl.removeEventListener('wheel', onWheel);
       domEl.removeEventListener('touchstart', onTouchStart);
       domEl.removeEventListener('touchmove', onTouchMove);
+      domEl.removeEventListener('touchend', onTouchEnd);
+      domEl.removeEventListener('touchcancel', onTouchEnd);
       domEl.removeEventListener('pointermove', onPointerMove);
       domEl.removeEventListener('click', onClick);
       window.removeEventListener('keydown', onKeyDown);

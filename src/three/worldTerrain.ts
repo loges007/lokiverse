@@ -97,11 +97,12 @@ export interface TerrainBuildResult {
 export function buildFjordTerrain(
   curve: THREE.CatmullRomCurve3,
   clearances: TerraceClearance[],
+  lowDetail = false,
 ): TerrainBuildResult {
   const width = 360;
   const depth = 400;
-  const segX = 220;
-  const segZ = 240;
+  const segX = lowDetail ? 120 : 220;
+  const segZ = lowDetail ? 132 : 240;
   const centerZ = -60;
 
   const geos: THREE.BufferGeometry[] = [];
@@ -335,8 +336,10 @@ export function buildFjordTerrain(
 
   const treeSpots: Placement[] = [];
   const rockSpots: Placement[] = [];
+  const maxTrees = lowDetail ? 140 : 230;
+  const maxRocks = lowDetail ? 80 : 130;
 
-  for (let i = 0; i < 820 && treeSpots.length < 230; i++) {
+  for (let i = 0; i < 820 && treeSpots.length < maxTrees; i++) {
     const px = (hash2(i * 1.13, 4.7) - 0.5) * 185;
     const pz = 34 - hash2(i * 2.41, 9.2) * 212;
     if (!isClearOfStructures(px, pz, 8.2)) continue;
@@ -367,7 +370,7 @@ export function buildFjordTerrain(
     });
   }
 
-  for (let i = 0; i < 650 && rockSpots.length < 130; i++) {
+  for (let i = 0; i < 650 && rockSpots.length < maxRocks; i++) {
     const rx = (hash2(i * 3.17, 1.9) - 0.5) * 165;
     const rz = 46 - hash2(i * 1.91, 6.3) * 218;
     if (!isClearOfStructures(rx, rz, 6.5)) continue;
@@ -570,9 +573,10 @@ export function buildStoneCauseway(
   curve: THREE.CatmullRomCurve3,
   geos: THREE.BufferGeometry[],
   mats: THREE.Material[],
+  lowDetail = false,
 ): THREE.Group {
   const group = new THREE.Group();
-  const segments = 220;
+  const segments = lowDetail ? 130 : 220;
   const maxU = 0.945;
   const halfWidth = 1.85;
   const thickness = 0.55;
