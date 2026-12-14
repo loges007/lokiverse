@@ -113,7 +113,7 @@ export function ProfileDrawerModal({
                     aria-selected={active}
                     aria-controls={`profile-panel-${t.id}`}
                     onClick={() => setTab(t.id)}
-                    className={`min-h-10 rounded-full px-3.5 py-1.5 text-[0.75rem] font-semibold tracking-[0.015em] transition-colors sm:px-4 sm:tracking-[0.025em] ${
+                    className={`min-h-10 rounded-full px-4 py-1.5 text-xs font-semibold tracking-[0.025em] transition-colors ${
                       active
                         ? 'bg-[#111215] text-[#f4f1ea]'
                         : 'text-[#494c53] hover:bg-[#111215]/8 hover:text-[#111215]'
@@ -135,7 +135,7 @@ export function ProfileDrawerModal({
             </button>
           </div>
 
-          <div className="px-5 py-6 sm:p-8 lg:p-10">
+          <div className="p-5 sm:p-8 lg:p-10">
             {tab === 'experience' && (
               <div
                 id="profile-panel-experience"
@@ -153,39 +153,39 @@ export function ProfileDrawerModal({
                       className="aspect-square w-full object-cover object-top"
                     />
                   </div>
-                  <h2 className="font-display mt-4 text-[1.625rem] leading-[1.15] font-bold text-[#0e0f12] sm:text-2xl">
+                  <h2 className="font-display mt-4 text-2xl font-bold text-[#0e0f12]">
                     {PROFILE.brand}
                   </h2>
-                  <p className="mt-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-[#9a3214] sm:tracking-[0.11em]">
+                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#9a3214]">
                     {PROFILE.role} · {PROFILE.experience} · {PROFILE.focusCategories}
                   </p>
-                  <p className="mt-3 text-[0.9375rem] leading-[1.65] font-normal tracking-normal text-[#2e3138] sm:text-[0.875rem] sm:leading-[1.64] sm:tracking-[-0.003em]">{PROFILE.about}</p>
+                  <p className="mt-3 text-[14px] leading-[1.64] font-normal tracking-[-0.003em] text-[#2e3138]">{PROFILE.about}</p>
 
                   <div className="mt-6 space-y-3 border-t border-[#111215]/14 pt-5">
-                    <p className="text-[0.6875rem] font-bold uppercase tracking-[0.11em] text-[#0e0f12]">Capabilities</p>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0e0f12]">Capabilities</p>
                     {CAPABILITIES.map((c) => (
                       <div key={c.title}>
-                        <p className="text-[0.8125rem] font-semibold text-[#111215] sm:text-xs">{c.title}</p>
-                        <p className="mt-0.5 text-[0.8125rem] leading-relaxed text-[#494c53] sm:text-xs">{c.detail}</p>
+                        <p className="text-xs font-semibold text-[#111215]">{c.title}</p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-[#494c53]">{c.detail}</p>
                       </div>
                     ))}
                   </div>
 
                   <div className="mt-6 space-y-3 border-t border-[#111215]/14 pt-5">
-                    <p className="text-[0.6875rem] font-bold uppercase tracking-[0.11em] text-[#0e0f12]">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0e0f12]">
                       AI Workflow &amp; Shipping
                     </p>
                     {WORKFLOW_TOOLS.map((item) => (
                       <div key={item.title}>
-                        <p className="text-[0.8125rem] font-semibold text-[#111215] sm:text-xs">{item.title}</p>
-                        <p className="mt-0.5 text-[0.8125rem] leading-relaxed text-[#494c53] sm:text-xs">{item.detail}</p>
+                        <p className="text-xs font-semibold text-[#111215]">{item.title}</p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-[#494c53]">{item.detail}</p>
                       </div>
                     ))}
                     <div className="flex flex-wrap gap-1.5 pt-2">
                       {TOOL_STACK.map((tool) => (
                         <span
                           key={tool}
-                          className="rounded-full border border-[#111215]/14 bg-[#eae4d8] px-2.5 py-1 text-[0.6875rem] font-medium text-[#2e3138]"
+                          className="rounded-full border border-[#111215]/14 bg-[#eae4d8] px-2.5 py-1 text-[11px] font-medium text-[#2e3138]"
                         >
                           {tool}
                         </span>
@@ -196,7 +196,7 @@ export function ProfileDrawerModal({
 
                 <div className="lg:col-span-8">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#111215]/14 pb-3">
-                    <h3 className="text-[0.6875rem] font-bold uppercase tracking-[0.11em] text-[#494c53]">Experience Timeline</h3>
+                    <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#494c53]">Experience Timeline</h3>
                     <a
                       href={PROFILE.resumeLocal}
                       target="_blank"
@@ -213,10 +213,10 @@ export function ProfileDrawerModal({
                       <article key={`${exp.company}-${exp.period}`} className="py-5">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <div>
-                            <h4 className="font-display text-[1.1875rem] leading-[1.2] font-semibold text-[#111215] sm:text-xl">
+                            <h4 className="font-display text-xl font-semibold text-[#111215]">
                               {exp.role}
                             </h4>
-                            <p className="mt-1 text-[0.8125rem] font-medium text-[#494c53] sm:mt-0.5 sm:text-xs">
+                            <p className="mt-0.5 text-xs font-medium text-[#494c53]">
                               {exp.company} — <span className="font-semibold text-[#9a3214]">{exp.note}</span>
                             </p>
                           </div>
@@ -224,9 +224,9 @@ export function ProfileDrawerModal({
                             {exp.period}
                           </span>
                         </div>
-                        <ul className="mt-3 list-disc space-y-2 pl-5 marker:text-[#9a3214] sm:space-y-1.5">
+                        <ul className="mt-3 list-disc space-y-1.5 pl-5 marker:text-[#9a3214]">
                           {exp.highlights.map((h) => (
-                            <li key={h} className="text-[0.9375rem] leading-[1.65] tracking-normal text-[#2b2d33] sm:text-[0.9rem] sm:tracking-[-0.003em]">
+                            <li key={h} className="text-[14px] leading-[1.65] tracking-[-0.003em] text-[#2b2d33] sm:text-[14.5px]">
                               {h}
                             </li>
                           ))}
@@ -235,7 +235,7 @@ export function ProfileDrawerModal({
                     ))}
                   </div>
 
-                  <h3 className="mt-8 border-b border-[#111215]/14 pb-3 text-[0.6875rem] font-bold uppercase tracking-[0.11em] text-[#494c53]">
+                  <h3 className="mt-8 border-b border-[#111215]/14 pb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-[#494c53]">
                     Education
                   </h3>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -247,7 +247,7 @@ export function ProfileDrawerModal({
                         <p className="font-display text-lg font-semibold text-[#111215]">
                           {ed.program}
                         </p>
-                        <p className="mt-1 text-[0.8125rem] text-[#494c53] sm:text-xs">{ed.school}</p>
+                        <p className="mt-1 text-xs text-[#494c53]">{ed.school}</p>
                         <p className="tabular-figs mt-2 text-xs text-[#494c53]">{ed.period}</p>
                       </div>
                     ))}
@@ -264,11 +264,11 @@ export function ProfileDrawerModal({
                 className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-12"
               >
                 <div className="lg:col-span-7">
-                  <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.11em] text-[#9a3214]">{PROFILE.availability}</p>
-                  <h2 className="font-display mt-2 text-[1.9375rem] leading-[1.1] font-bold tracking-[-0.015em] text-[#0e0f12] sm:text-[2.75rem] sm:leading-[1.06] sm:tracking-[-0.02em]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9a3214]">{PROFILE.availability}</p>
+                  <h2 className="font-display mt-2 text-[1.9rem] leading-[1.08] font-bold text-[#0e0f12] sm:text-[2.75rem]">
                     Let&apos;s build something people remember.
                   </h2>
-                  <p className="mt-4 max-w-[44ch] text-[0.9375rem] leading-[1.65] font-normal tracking-normal text-[#2e3138] sm:tracking-[-0.003em]">
+                  <p className="mt-4 max-w-[44ch] text-[14.5px] leading-[1.65] font-normal tracking-[-0.003em] text-[#2e3138] sm:text-[15px]">
                     {PROFILE.experience} across {PROFILE.focusCategories} — open to UX &amp; Product Designer roles.
                   </p>
 

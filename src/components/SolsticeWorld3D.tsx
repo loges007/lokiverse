@@ -799,14 +799,14 @@ export function SolsticeWorld3D({
       const dtTouch = Math.max((nowTouch - lastTouchTime) * 0.001, 0.004);
       lastTouchTime = nowTouch;
 
-      // Balanced touch scaling: ~1.5 comfortable swipes advance 1 trail stop cleanly
-      const pxToU = Math.max(0.00038, 0.34 / Math.max(viewportH, 520));
-      const clampedDy = THREE.MathUtils.clamp(dy, -95, 95);
+      // Responsive touch scaling: ~1 crisp thumb swipe advances ~1 trail stop cleanly
+      const pxToU = Math.max(0.00062, 0.56 / Math.max(viewportH, 520));
+      const clampedDy = THREE.MathUtils.clamp(dy, -120, 120);
       const stepU = clampedDy * pxToU;
       targetU = THREE.MathUtils.clamp(targetU + stepU, 0.015, 0.975);
 
-      const instVel = THREE.MathUtils.clamp(stepU / dtTouch, -0.24, 0.24);
-      touchVelocityU = touchVelocityU * 0.55 + instVel * 0.45;
+      const instVel = THREE.MathUtils.clamp(stepU / dtTouch, -0.45, 0.45);
+      touchVelocityU = touchVelocityU * 0.45 + instVel * 0.55;
     };
     const onTouchEnd = () => {
       touchActive = false;
@@ -988,10 +988,10 @@ export function SolsticeWorld3D({
       } else {
         if (!touchActive && Math.abs(touchVelocityU) > 0.0005) {
           targetU = THREE.MathUtils.clamp(targetU + touchVelocityU * dt, 0.015, 0.975);
-          touchVelocityU *= Math.exp(-8.5 * dt);
+          touchVelocityU *= Math.exp(-6.5 * dt);
           if (targetU <= 0.015 || targetU >= 0.975) touchVelocityU = 0;
         }
-        const camAlpha = 1 - Math.exp(-7.2 * dt);
+        const camAlpha = 1 - Math.exp(-7.5 * dt);
         const pointerAlpha = 1 - Math.exp(-5.0 * dt);
         currentU += (targetU - currentU) * camAlpha;
         smoothMX += (mouseNX - smoothMX) * pointerAlpha;

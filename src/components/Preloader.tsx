@@ -135,14 +135,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
     <div ref={overlayRef} className="fixed inset-0 z-[90] bg-[#0a0c10] text-[#f2eee7]">
       <div
         ref={contentRef}
-        className="relative flex h-full flex-col justify-between px-5 py-[max(1.5rem,env(safe-area-inset-top))] sm:px-12 sm:py-10"
+        className="relative flex h-full flex-col justify-between px-6 py-7 sm:px-12 sm:py-10"
       >
-        <div className="flex items-center justify-between text-[0.8125rem] tracking-normal text-[#aeb4c0] sm:text-xs">
+        <div className="flex items-center justify-between text-xs tracking-normal text-[#aeb4c0]">
           <span>Logeswar S — Product Designer</span>
           <button
             type="button"
             onClick={handleSkip}
-            className="inline-flex min-h-10 items-center rounded-full border border-[#f2eee7]/25 px-4.5 py-1.5 text-[0.8125rem] font-medium tracking-normal text-[#f2eee7] transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a] sm:text-xs"
+            className="inline-flex min-h-10 items-center rounded-full border border-[#f2eee7]/25 px-4.5 py-1.5 text-xs font-medium tracking-[-0.005em] text-[#f2eee7] transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a]"
           >
             Skip Intro
           </button>
@@ -168,10 +168,10 @@ export function Preloader({ onComplete }: PreloaderProps) {
               />
             ))}
           </div>
-          <p className="font-display text-[1.875rem] leading-[1.12] font-bold tracking-[-0.015em] text-[#faf7f0] sm:text-5xl sm:leading-[1.06] sm:tracking-[-0.02em]">
+          <p className="font-display text-[1.75rem] leading-[1.1] font-bold text-[#faf7f0] sm:text-5xl">
             {beat.lead}
           </p>
-          <p className="max-w-lg text-[0.9375rem] leading-[1.64] font-normal tracking-normal text-[#bcc2ce] sm:text-lg">
+          <p className="max-w-lg text-[15px] leading-[1.64] font-normal tracking-[-0.003em] text-[#bcc2ce] sm:text-lg">
             {beat.body}
           </p>
         </div>
