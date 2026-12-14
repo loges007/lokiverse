@@ -74,7 +74,7 @@ export function WorkIndexModal({
                   onClose();
                   onOpenExperience();
                 }}
-                className="inline-flex min-h-9 items-center rounded-full border border-[#111215]/16 px-3.5 py-1 text-xs font-semibold text-[#111215] transition-colors hover:border-[#9a3214] hover:text-[#9a3214]"
+                className="inline-flex min-h-9 items-center rounded-[6px] border border-[#111215]/16 px-3.5 py-1 text-xs font-semibold text-[#111215] transition-colors hover:border-[#9a3214] hover:text-[#9a3214]"
               >
                 Experience
               </button>
@@ -82,7 +82,7 @@ export function WorkIndexModal({
                 href={PROFILE.resumeLocal}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#111215] px-3.5 py-1 text-xs font-semibold text-[#f4f1ea] transition-colors hover:bg-[#9a3214]"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-[6px] bg-[#111215] px-3.5 py-1 text-xs font-semibold text-[#f4f1ea] transition-colors hover:bg-[#9a3214]"
               >
                 <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Resume</span>
@@ -93,7 +93,7 @@ export function WorkIndexModal({
                 title="Close (Esc)"
                 onClick={onClose}
                 aria-label="Close work index"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#111215]/20 text-[#111215] transition-colors hover:border-[#9a3214] hover:text-[#9a3214]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] border border-[#111215]/20 text-[#111215] transition-colors hover:border-[#9a3214] hover:text-[#9a3214]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -180,7 +180,7 @@ export function WorkIndexModal({
                             onClose();
                             onSelectStudy(study);
                           }}
-                          className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#111215] px-4 py-1.5 text-xs font-semibold text-[#f4f1ea] transition-colors hover:bg-[#9a3214]"
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-[6px] bg-[#111215] px-4 py-1.5 text-xs font-semibold text-[#f4f1ea] transition-colors hover:bg-[#9a3214]"
                         >
                           <span>View Case Study</span>
                           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

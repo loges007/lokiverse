@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUp,
-  ArrowDown,
   ArrowUpRight,
   Check,
   Copy,
@@ -118,7 +116,7 @@ export function SanctuaryHUD({
         className="pointer-events-none fixed bottom-0 left-0 z-20 h-[28rem] w-full bg-[radial-gradient(85%_85%_at_14%_90%,rgba(5,8,15,0.92)_0%,rgba(5,8,15,0.62)_48%,rgba(5,8,15,0.18)_78%,transparent_100%)] md:h-[31rem] md:w-[66vw] md:bg-[radial-gradient(78%_84%_at_12%_90%,rgba(5,8,15,0.92)_0%,rgba(5,8,15,0.58)_52%,rgba(5,8,15,0.14)_80%,transparent_100%)]"
       />
 
-      {/* Landmark-Anchored 3D Hover Tooltip (Sits cleanly above the 3D model, never crowding the headline) */}
+      {/* Landmark-Anchored 3D Hover Annotation (Architectural label above the 3D landmark) */}
       {hoverAnchor && (
         <div
           aria-hidden="true"
@@ -127,25 +125,25 @@ export function SanctuaryHUD({
           }}
           className="pointer-events-none fixed top-0 left-0 z-30 hidden transition-opacity duration-150 md:block"
         >
-          <div className="flex flex-col items-center">
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#ffd28a]/45 bg-[#090d16]/86 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.015em] text-[#ffd28a] shadow-[0_10px_28px_rgba(4,7,14,0.55)] backdrop-blur-md">
+          <div className="flex flex-col items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap border-b border-[#ffd28a]/70 bg-[#070a12]/78 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#fbf9f4] backdrop-blur-sm">
               <span>
                 {hoverAnchor.isHearth
-                  ? 'Click Hearth · Stoke Watchfire'
-                  : `Open ${hoverAnchor.stop.label}`}
+                  ? 'Stoke Watchfire'
+                  : hoverAnchor.stop.label}
               </span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowUpRight className="h-3 w-3 text-[#ffd28a]" aria-hidden="true" />
             </span>
-            <span className="h-2.5 w-px bg-gradient-to-b from-[#ffd28a]/65 to-transparent" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-[#ffd28a]" />
           </div>
         </div>
       )}
 
       <div className="hud-ink-shadow pointer-events-none fixed inset-0 z-30 flex flex-col justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-9 lg:p-11">
-        {/* Asymmetric Editorial Top Bar: Clean Identity Text on Left, Frosted Interactive Pill on Right */}
+        {/* Clean Editorial Top Bar: Identity & Ambient Time on Left, Typographic Nav on Right */}
         <header className="relative">
           <div className="flex items-center justify-between gap-2 sm:gap-4">
-            <div className="pointer-events-auto inline-flex min-w-0 items-center gap-2 sm:gap-3">
+            <div className="pointer-events-auto inline-flex min-w-0 items-center gap-3 sm:gap-4">
               <button
                 type="button"
                 onClick={() => {
@@ -156,6 +154,7 @@ export function SanctuaryHUD({
               >
                 Logeswar S
               </button>
+              <span aria-hidden="true" className="hidden h-3.5 w-px bg-[#f8f5ee]/25 md:inline-block" />
               <button
                 type="button"
                 onClick={onToggleSkyMode}
@@ -166,7 +165,7 @@ export function SanctuaryHUD({
                     ? `Currently ${skyState.phaseName}. Switch to Daylight`
                     : `Currently ${skyState.label} ${skyState.phaseName}. Switch to Night Mode`
                 }
-                className="tabular-figs hidden items-center gap-2 whitespace-nowrap rounded-full border border-[#f8f5ee]/16 bg-[#090d16]/56 py-1 pr-1.5 pl-3 text-xs font-medium tracking-normal text-[#f2ede3]/92 shadow-[0_6px_18px_rgba(4,7,14,0.28)] backdrop-blur-md transition-colors hover:border-[#ffd28a]/55 hover:text-[#fbf9f4] [text-shadow:none] md:inline-flex"
+                className="tabular-figs hidden min-h-10 items-center gap-2 whitespace-nowrap text-xs font-medium tracking-[0.02em] text-[#f2ede3]/82 transition-colors hover:text-[#ffd28a] md:inline-flex"
               >
                 {skyState.isNightPrimary ? (
                   <Moon className="h-3.5 w-3.5 shrink-0 text-[#ffd28a]" aria-hidden="true" />
@@ -176,16 +175,16 @@ export function SanctuaryHUD({
                 <span>
                   {skyState.label} · {skyState.phaseName}
                 </span>
-                <span className="rounded-full bg-[#f8f5ee]/12 px-2 py-0.5 text-[11px] font-semibold text-[#ffd28a]">
+                <span className="text-[11px] font-semibold text-[#ffd28a]/90 underline decoration-[#ffd28a]/35 underline-offset-4">
                   {skyState.isNightPrimary ? 'Day' : 'Night'}
                 </span>
               </button>
             </div>
 
-            {/* Desktop Pill Nav */}
+            {/* Desktop Editorial Nav (Borderless Typography, Zero Capsule Pill) */}
             <nav
               aria-label="Primary navigation"
-              className="pointer-events-auto hidden min-h-10 shrink-0 items-center gap-5 rounded-full border border-[#f8f5ee]/16 bg-[#090d16]/72 px-5 text-[13px] font-semibold tracking-[-0.005em] text-[#f8f5ee] shadow-[0_8px_24px_rgba(4,7,14,0.38)] backdrop-blur-md [text-shadow:none] md:inline-flex"
+              className="pointer-events-auto hidden min-h-10 shrink-0 items-center gap-7 text-[13px] font-medium tracking-[0.01em] text-[#f8f5ee]/92 md:inline-flex"
             >
               <button
                 type="button"
@@ -212,21 +211,21 @@ export function SanctuaryHUD({
                 href={PROFILE.resumeLocal}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-10 items-center gap-1 text-[#ffd28a] underline decoration-[#ffd28a]/50 underline-offset-[5px] transition-colors hover:text-[#f8f5ee] hover:decoration-[#f8f5ee]"
+                className="inline-flex min-h-10 items-center gap-1 font-semibold text-[#ffd28a] underline decoration-[#ffd28a]/45 underline-offset-[5px] transition-colors hover:text-[#f8f5ee] hover:decoration-[#f8f5ee]"
               >
                 <span>Resume</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </nav>
 
-            {/* Mobile Single-Row Pill (Sky Mode Toggle + Resume + Hamburger Menu) */}
-            <div className="pointer-events-auto inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-[#f8f5ee]/16 bg-[#090d16]/76 p-0.5 pl-1 text-[0.8125rem] font-semibold tracking-normal text-[#f8f5ee] shadow-[0_8px_24px_rgba(4,7,14,0.38)] backdrop-blur-md [text-shadow:none] md:hidden">
+            {/* Mobile Minimal Header Controls */}
+            <div className="pointer-events-auto inline-flex min-h-10 shrink-0 items-center gap-3 text-[0.8125rem] font-semibold tracking-normal text-[#f8f5ee] md:hidden">
               <button
                 type="button"
                 onClick={onToggleSkyMode}
                 aria-pressed={skyMode !== 'auto'}
                 aria-label={skyState.isNightPrimary ? 'Switch to Daylight' : 'Switch to Night Mode'}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#f8f5ee]/10 text-[#ffd28a] transition-colors hover:bg-[#f8f5ee]/20"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#f8f5ee]/18 bg-[#090d16]/50 text-[#ffd28a] transition-colors hover:border-[#ffd28a]"
               >
                 {skyState.isNightPrimary ? (
                   <Sun className="h-4 w-4" aria-hidden="true" />
@@ -238,7 +237,7 @@ export function SanctuaryHUD({
                 href={PROFILE.resumeLocal}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-9 items-center gap-1 pr-1.5 text-[#ffd28a] underline decoration-[#ffd28a]/50 underline-offset-[4px]"
+                className="inline-flex min-h-9 items-center gap-1 text-[#ffd28a] underline decoration-[#ffd28a]/50 underline-offset-[4px]"
               >
                 <span>Resume</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -249,7 +248,7 @@ export function SanctuaryHUD({
                 aria-controls="mobile-nav-drawer"
                 aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
                 onClick={() => setMobileMenuOpen((v) => !v)}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#f8f5ee]/12 px-3.5 text-[0.8125rem] font-semibold text-[#f8f5ee] transition-colors hover:bg-[#f8f5ee]/20"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#f8f5ee]/22 bg-[#090d16]/60 px-3 text-[0.8125rem] font-semibold text-[#f8f5ee] transition-colors hover:border-[#ffd28a]"
               >
                 {mobileMenuOpen ? (
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -279,7 +278,7 @@ export function SanctuaryHUD({
                     type="button"
                     onClick={onToggleSkyMode}
                     aria-pressed={skyMode !== 'auto'}
-                    className="tabular-figs inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#f8f5ee]/16 bg-[#f8f5ee]/8 px-2.5 py-1 text-xs font-medium text-[#f8f5ee] active:bg-[#ffd28a] active:text-[#0a0c10]"
+                    className="tabular-figs inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#f8f5ee]/16 bg-[#f8f5ee]/6 px-2.5 py-1 text-xs font-medium text-[#f8f5ee] active:bg-[#ffd28a] active:text-[#0a0c10]"
                   >
                     {skyState.isNightPrimary ? (
                       <Moon className="h-3.5 w-3.5 shrink-0 text-[#ffd28a]" aria-hidden="true" />
@@ -368,7 +367,7 @@ export function SanctuaryHUD({
           )}
         </header>
 
-        {/* Quiet Right Elevation Ruler — Tight Hit Area Strictly on Visible Ticks & Buttons */}
+        {/* Quiet Right Elevation Ruler — Tight Hit Area Strictly on Visible Ticks */}
         <nav
           aria-label="Ascent elevation stops"
           className="pointer-events-none fixed top-1/2 right-6 z-30 hidden -translate-y-1/2 flex-col items-end gap-1 sm:right-9 md:flex"
@@ -406,29 +405,6 @@ export function SanctuaryHUD({
               </button>
             );
           })}
-
-          <div className="pointer-events-auto mt-2.5 flex items-center gap-1.5 pt-1 [text-shadow:none]">
-            <button
-              type="button"
-              title="Previous stop (↑)"
-              aria-label="Previous stop"
-              disabled={activeIndex === 0}
-              onClick={() => onGoToStop(Math.max(0, activeIndex - 1))}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#f8f5ee]/40 bg-[#0b1220]/55 text-[#f8f5ee] backdrop-blur-sm transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a] disabled:pointer-events-none disabled:opacity-35"
-            >
-              <ArrowUp className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              title="Next stop (↓)"
-              aria-label="Next stop"
-              disabled={activeIndex === totalStops - 1}
-              onClick={() => onGoToStop(Math.min(totalStops - 1, activeIndex + 1))}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#f8f5ee]/40 bg-[#0b1220]/55 text-[#f8f5ee] backdrop-blur-sm transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a] disabled:pointer-events-none disabled:opacity-35"
-            >
-              <ArrowDown className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
         </nav>
 
         {/* High-Contrast Scannable Bottom-Left Editorial Copy */}
@@ -479,17 +455,10 @@ export function SanctuaryHUD({
                   <button
                     type="button"
                     onClick={() => onGoToStop(1)}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#faf7f0] px-5.5 py-2.5 font-semibold text-[#0a0c10] shadow-[0_6px_20px_rgba(4,7,14,0.35)] transition-all duration-200 hover:-translate-y-px hover:bg-[#ffd28a] sm:min-h-10 sm:px-5 sm:py-2 [text-shadow:none]"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-[6px] bg-[#faf7f0] px-5 py-2.5 font-semibold text-[#0a0c10] shadow-[0_6px_20px_rgba(4,7,14,0.35)] transition-all duration-200 hover:-translate-y-px hover:bg-[#ffd28a] sm:min-h-10 sm:px-5 sm:py-2 [text-shadow:none]"
                   >
                     <span>Start the Climb</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onOpenWorkIndex}
-                    className="inline-flex min-h-11 items-center rounded-full border border-[#f8f5ee]/28 bg-[#090d16]/62 px-4 py-2 font-semibold text-[#f8f5ee] backdrop-blur-md transition-colors hover:border-[#ffd28a] hover:text-[#ffd28a] sm:min-h-10 [text-shadow:none]"
-                  >
-                    All 5 Works
                   </button>
                   <button
                     type="button"
@@ -522,7 +491,7 @@ export function SanctuaryHUD({
                   <button
                     type="button"
                     onClick={() => onOpenStudy(activeStudy)}
-                    className="inline-flex min-h-11 items-center rounded-full bg-[#faf7f0] px-5 py-2.5 font-semibold text-[#0a0c10] shadow-[0_6px_20px_rgba(4,7,14,0.35)] transition-all duration-200 hover:-translate-y-px hover:bg-[#ffd28a] sm:min-h-10 sm:py-2 [text-shadow:none]"
+                    className="inline-flex min-h-11 items-center rounded-[6px] bg-[#faf7f0] px-5 py-2.5 font-semibold text-[#0a0c10] shadow-[0_6px_20px_rgba(4,7,14,0.35)] transition-all duration-200 hover:-translate-y-px hover:bg-[#ffd28a] sm:min-h-10 sm:py-2 [text-shadow:none]"
                   >
                     View Case Study
                   </button>
@@ -544,7 +513,7 @@ export function SanctuaryHUD({
                       title="Previous stop"
                       aria-label="Previous stop"
                       onClick={() => onGoToStop(Math.max(0, activeIndex - 1))}
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#f8f5ee]/28 bg-[#090d16]/62 text-[#f8f5ee] backdrop-blur-md transition-colors hover:border-[#ffd28a] hover:bg-[#090d16]/85 hover:text-[#ffd28a] sm:h-10 sm:w-10"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[#f8f5ee]/25 bg-[#090d16]/55 text-[#f8f5ee] backdrop-blur-sm transition-colors hover:border-[#ffd28a] hover:bg-[#090d16]/85 hover:text-[#ffd28a] sm:h-10 sm:w-10"
                     >
                       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -553,7 +522,7 @@ export function SanctuaryHUD({
                       title="Next stop"
                       aria-label="Next stop"
                       onClick={() => onGoToStop(Math.min(totalStops - 1, activeIndex + 1))}
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#f8f5ee]/28 bg-[#090d16]/62 text-[#f8f5ee] backdrop-blur-md transition-colors hover:border-[#ffd28a] hover:bg-[#090d16]/85 hover:text-[#ffd28a] sm:h-10 sm:w-10"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[#f8f5ee]/25 bg-[#090d16]/55 text-[#f8f5ee] backdrop-blur-sm transition-colors hover:border-[#ffd28a] hover:bg-[#090d16]/85 hover:text-[#ffd28a] sm:h-10 sm:w-10"
                     >
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -585,7 +554,7 @@ export function SanctuaryHUD({
                   <button
                     type="button"
                     onClick={() => onOpenProfileModal('experience')}
-                    className="inline-flex min-h-11 items-center rounded-full bg-[#faf7f0] px-5 py-2.5 font-semibold text-[#0a0c10] shadow-[0_6px_20px_rgba(4,7,14,0.35)] transition-all duration-200 hover:-translate-y-px hover:bg-[#ffd28a] sm:min-h-10 sm:py-2 [text-shadow:none]"
+                    className="inline-flex min-h-11 items-center rounded-[6px] bg-[#faf7f0] px-5 py-2.5 font-semibold text-[#0a0c10] shadow-[0_6px_20px_rgba(4,7,14,0.35)] transition-all duration-200 hover:-translate-y-px hover:bg-[#ffd28a] sm:min-h-10 sm:py-2 [text-shadow:none]"
                   >
                     Experience Timeline
                   </button>
@@ -594,7 +563,7 @@ export function SanctuaryHUD({
                       type="button"
                       aria-label="Previous stop"
                       onClick={() => onGoToStop(activeIndex - 1)}
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#f8f5ee]/28 bg-[#090d16]/62 text-[#f8f5ee] backdrop-blur-md transition-colors hover:border-[#ffd28a] hover:bg-[#090d16]/85 hover:text-[#ffd28a] sm:h-10 sm:w-10 [text-shadow:none]"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[#f8f5ee]/25 bg-[#090d16]/55 text-[#f8f5ee] backdrop-blur-sm transition-colors hover:border-[#ffd28a] hover:bg-[#090d16]/85 hover:text-[#ffd28a] sm:h-10 sm:w-10 [text-shadow:none]"
                     >
                       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -630,7 +599,7 @@ export function SanctuaryHUD({
                 <div className="pointer-events-auto flex flex-wrap items-center gap-x-3.5 gap-y-2.5 pt-1 text-[0.875rem] font-semibold tracking-normal sm:text-[0.8125rem] sm:tracking-[-0.005em]">
                   <a
                     href={`mailto:${PROFILE.email}`}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#faf7f0] px-5 py-2.5 font-semibold text-[#0a0c10] shadow-[0_6px_20px_rgba(4,7,14,0.35)] transition-all duration-200 hover:-translate-y-px hover:bg-[#ffd28a] sm:min-h-10 sm:py-2 [text-shadow:none]"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-[6px] bg-[#faf7f0] px-5 py-2.5 font-semibold text-[#0a0c10] shadow-[0_6px_20px_rgba(4,7,14,0.35)] transition-all duration-200 hover:-translate-y-px hover:bg-[#ffd28a] sm:min-h-10 sm:py-2 [text-shadow:none]"
                   >
                     <span>{PROFILE.email}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -640,7 +609,7 @@ export function SanctuaryHUD({
                     onClick={handleCopy}
                     title={copied ? 'Copied email' : 'Copy email'}
                     aria-label={copied ? 'Email copied to clipboard' : 'Copy email address'}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#f8f5ee]/28 bg-[#090d16]/62 text-[#f8f5ee] backdrop-blur-md transition-colors hover:border-[#ffd28a] hover:bg-[#090d16]/85 hover:text-[#ffd28a] sm:h-10 sm:w-10 [text-shadow:none]"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[#f8f5ee]/25 bg-[#090d16]/55 text-[#f8f5ee] backdrop-blur-sm transition-colors hover:border-[#ffd28a] hover:bg-[#090d16]/85 hover:text-[#ffd28a] sm:h-10 sm:w-10 [text-shadow:none]"
                   >
                     {copied ? (
                       <Check className="h-4 w-4 text-[#ffd28a]" aria-hidden="true" />
@@ -668,7 +637,7 @@ export function SanctuaryHUD({
                     type="button"
                     aria-label="Previous stop"
                     onClick={() => onGoToStop(activeIndex - 1)}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#f8f5ee]/28 bg-[#090d16]/62 text-[#f8f5ee] backdrop-blur-md transition-colors hover:border-[#ffd28a] hover:bg-[#090d16]/85 hover:text-[#ffd28a] sm:h-10 sm:w-10 [text-shadow:none]"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[#f8f5ee]/25 bg-[#090d16]/55 text-[#f8f5ee] backdrop-blur-sm transition-colors hover:border-[#ffd28a] hover:bg-[#090d16]/85 hover:text-[#ffd28a] sm:h-10 sm:w-10 [text-shadow:none]"
                   >
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   </button>
