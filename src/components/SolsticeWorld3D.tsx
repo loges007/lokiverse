@@ -402,7 +402,12 @@ export function SolsticeWorld3D({
     const gateBeamGeo = trackGeo(new THREE.BoxGeometry(9.8, 0.72, 1.15));
     const gateRoofGeo = trackGeo(new THREE.BoxGeometry(10.8, 0.28, 1.65));
 
-    [0.205, 0.455, 0.705].forEach((u) => {
+    const projectStops = SANCTUARY_STOPS.filter((s) => s.type === 'project');
+    const gateUs = [0, 1, 3]
+      .filter((i) => projectStops[i] && projectStops[i + 1])
+      .map((i) => (projectStops[i].u + projectStops[i + 1].u) * 0.5);
+
+    gateUs.forEach((u) => {
       const p = ascentCurve.getPointAt(u);
       const t = ascentCurve.getTangentAt(u).normalize();
       const gate = new THREE.Group();
