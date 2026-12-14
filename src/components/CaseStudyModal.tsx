@@ -109,7 +109,7 @@ export function CaseStudyModal({ study, onClose, onSelectSibling }: CaseStudyMod
           <div className="sticky top-0 z-20 border-b border-[#111215]/14 bg-[#f1ece2]/95 backdrop-blur-md">
             <div className="flex items-center justify-between gap-2.5 px-4 py-3 sm:gap-3 sm:px-8 sm:py-4">
               <span className="tabular-figs min-w-0 truncate text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-[#494c53] sm:tracking-[0.14em]">
-                {study.index} / 06 — {study.category}
+                {study.index} / {String(CASE_STUDIES.length).padStart(2, '0')} — {study.category}
               </span>
 
               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">

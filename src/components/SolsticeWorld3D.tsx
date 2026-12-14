@@ -44,75 +44,65 @@ export const SANCTUARY_STOPS: SanctuaryStop[] = [
   {
     id: 'spacira',
     num: '01',
-    elevation: '118m',
+    elevation: '135m',
     label: 'Spacira',
-    subtitle: 'PropTech SaaS · Cloudrevel Innovations',
+    subtitle: 'SaaS Platform · Cloudrevel Innovations',
     type: 'project',
-    u: 0.145,
+    u: 0.165,
     studyIndex: 0,
   },
   {
-    id: 'diverge-ai',
-    num: '02',
-    elevation: '240m',
-    label: 'Diverge AI',
-    subtitle: 'AI Product · Gemini 2.5',
-    type: 'project',
-    u: 0.27,
-    studyIndex: 1,
-  },
-  {
     id: 'zepto-empty-cart',
-    num: '03',
-    elevation: '365m',
+    num: '02',
+    elevation: '285m',
     label: 'Zepto Empty Cart',
     subtitle: 'Product Case Study · Zero-State Flow',
     type: 'project',
-    u: 0.395,
+    u: 0.31,
+    studyIndex: 1,
+  },
+  {
+    id: 'diverge-ai',
+    num: '03',
+    elevation: '435m',
+    label: 'Diverge AI',
+    subtitle: 'AI Product · Gemini 2.5',
+    type: 'project',
+    u: 0.455,
     studyIndex: 2,
   },
   {
     id: 'mendly',
     num: '04',
-    elevation: '490m',
+    elevation: '585m',
     label: 'Mendly',
     subtitle: 'Service & Web Craft Atelier',
     type: 'project',
-    u: 0.52,
+    u: 0.6,
     studyIndex: 3,
   },
   {
-    id: 'grow-up',
-    num: '05',
-    elevation: '610m',
-    label: 'Grow Up',
-    subtitle: 'FinTech Mobile App',
-    type: 'project',
-    u: 0.645,
-    studyIndex: 4,
-  },
-  {
     id: 'aura',
-    num: '06',
+    num: '05',
     elevation: '725m',
     label: 'Aura Residences',
     subtitle: 'Architectural Hospitality Showcase',
     type: 'project',
-    u: 0.77,
-    studyIndex: 5,
+    u: 0.745,
+    studyIndex: 4,
   },
   {
     id: 'experience',
-    num: '07',
+    num: '06',
     elevation: '805m',
     label: 'Two Years of Craft',
     subtitle: 'Cloudrevel Innovations, Brain Quest & Diggaj Coder',
     type: 'experience',
-    u: 0.875,
+    u: 0.865,
   },
   {
     id: 'contact',
-    num: '08',
+    num: '07',
     elevation: '860m',
     label: 'Summit Watchfire',
     subtitle: 'Open to UX & Product Designer Roles in Chennai',
@@ -120,6 +110,9 @@ export const SANCTUARY_STOPS: SanctuaryStop[] = [
     u: 0.968,
   },
 ];
+
+const EXP_STOP = SANCTUARY_STOPS.find((s) => s.type === 'experience')!;
+const CONTACT_STOP = SANCTUARY_STOPS.find((s) => s.type === 'contact')!;
 
 export interface SanctuaryBridge {
   goToStopIndex: (idx: number) => void;
@@ -338,7 +331,7 @@ export function SolsticeWorld3D({
     });
 
     const chronRadius = isSmall ? 3.4 : 4.1;
-    const expPose = getCameraPoseAt(SANCTUARY_STOPS[7].u);
+    const expPose = getCameraPoseAt(EXP_STOP.u);
     const expPlazaPos = expPose.pt.clone().addScaledVector(expPose.right, 1.9 + chronRadius);
     expPlazaPos.y = expPose.pt.y;
     clearances.push({ x: expPlazaPos.x, y: expPlazaPos.y, z: expPlazaPos.z, radius: chronRadius + 1.2 });
@@ -647,10 +640,10 @@ export function SolsticeWorld3D({
     logeswarRig.group.rotation.y = 0.22;
     chronicleGroup.add(logeswarRig.group);
 
-    // Make the entire Stop 07 element (terrace deck, milestone cairns, and portrait monolith) clickable
+    // Make the entire Experience stop element (terrace deck, milestone cairns, and portrait monolith) clickable
     chronicleGroup.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
-        child.userData = { stop: SANCTUARY_STOPS[7] };
+        child.userData = { stop: EXP_STOP };
         clickTargets.push(child);
       }
     });
@@ -673,7 +666,7 @@ export function SolsticeWorld3D({
     summitSanctuary.group.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
         child.userData = {
-          stop: SANCTUARY_STOPS[8],
+          stop: CONTACT_STOP,
           isHearth: hearthSet.has(child),
         };
         clickTargets.push(child);
@@ -1042,8 +1035,8 @@ export function SolsticeWorld3D({
       waterMat.uniforms.uFogColor.value.copy(fogColor);
 
       emberMat.uniforms.uTime.value = prefersReduced ? 0 : t;
-      logeswarRig.animate(t, prefersReduced, hoveredStopId === SANCTUARY_STOPS[7].id);
-      summitSanctuary.animate(t, dt, prefersReduced, hoveredStopId === SANCTUARY_STOPS[8].id);
+      logeswarRig.animate(t, prefersReduced, hoveredStopId === EXP_STOP.id);
+      summitSanctuary.animate(t, dt, prefersReduced, hoveredStopId === CONTACT_STOP.id);
 
       // Nearest Stop Detection for HUD Sync
       let nearestIdx = 0;
@@ -1140,7 +1133,7 @@ export function SolsticeWorld3D({
     <div
       ref={mountRef}
       role="region"
-      aria-label="Interactive 3D architectural fjord landscape displaying six product design projects"
+      aria-label="Interactive 3D architectural fjord landscape displaying five product design projects"
       className="fixed inset-0 z-0 h-full w-full touch-none"
     />
   );

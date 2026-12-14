@@ -57,6 +57,7 @@ export const PROFILE = {
   email: 'logeswar246@gmail.com',
   phone: '+91 8838531507',
   portrait: '/images/logeswar%20potrait.png',
+  behance: 'https://www.behance.net/LOGESWAR',
   resumeLocal: 'https://drive.google.com/file/d/1SqA2yD0B1Lrn0SVfclrLQivc7LWxDgYQ/view?usp=sharing',
   metrics: [
     { value: '2+ Yrs', label: 'SaaS & B2C Product Design' },
@@ -77,7 +78,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     index: '01',
     title: 'Spacira',
     subtitle: 'AI-Powered Property Management Platform',
-    category: 'PropTech SaaS',
+    category: 'SaaS Platform',
     affiliation: 'Cloudrevel Innovations',
     role: 'Product Designer',
     year: '2025 — 2026',
@@ -122,57 +123,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     ],
   },
   {
-    id: 'diverge-ai',
-    index: '02',
-    title: 'Diverge AI',
-    subtitle: 'Lateral Thinking Trainer powered by Gemini 2.5',
-    category: 'AI Product',
-    affiliation: 'Independent Build',
-    role: 'Product Designer & Builder',
-    year: '2026',
-    impact: '<5s onboarding · <900ms Gemini JSON scoring',
-    shortLine: 'Turning a 1967 creativity test into a <5s sprint graded by Gemini 2.5.',
-    problemShort: 'Brain apps only check memory; mid-sprint AI critique kills divergent flow.',
-    tradeoffShort: 'Deferred AI scoring until the buzzer so raw ideas stay uncensored.',
-    image: '/images/Diverge%20Cover.png',
-    imageAlt: 'Diverge AI brain trainer screen showing sprint duration selector and Ceramic Coffee Mug prompt',
-    liveUrl: 'https://diverge-ai-psi.vercel.app/',
-    liveLabel: 'diverge-ai-psi.vercel.app',
-    summary:
-      'Turning Guilford’s 1967 Alternative Uses test into a fast ideation sprint graded transparently by Gemini 2.5.',
-    context:
-      'Brain-training apps mostly test short-term recall because judging unexpected, lateral thinking always required human evaluators.',
-    problem:
-      'Showing live AI commentary while someone brainstorms makes them edit themselves mid-thought. How do you score Fluency, Flexibility, and Originality without breaking flow?',
-    approach:
-      'Cleared everything before the prompt — zero login gate, a quiet inline countdown, and Enter-to-log idea chips — holding Gemini 2.5’s structured rubric until the sprint finishes.',
-    decisions: [
-      'Kept AI feedback muted during the sprint so wild, half-formed ideas stay uncensored.',
-      'Replaced opaque point scores with crisp Utilitarian vs. Lateral badges after completion.',
-      'Locked Gemini 2.5 Flash to strict native JSON at temperature 0.2 responding under 900ms.',
-    ],
-    outcomes: [
-      'Landing to active sprint in under 5 seconds with zero sign-up friction',
-      'Deterministic native JSON scorecard with zero markdown formatting drift',
-      'One-click session export in .TXT, .JSON, and shareable summary cards',
-    ],
-    tags: ['AI Product', 'Gemini 2.5', 'Next.js', 'Product Architecture'],
-    uxStates: [
-      {
-        label: 'Sprint Flow',
-        headline: 'Five Seconds From Landing to First Idea',
-        note: 'No login wall — pick a time limit, press Enter on each idea, and stay locked inside creative momentum.',
-      },
-      {
-        label: 'AI Scorecard',
-        headline: 'Utilitarian vs. Lateral Breakdown',
-        note: 'Strict Gemini 2.5 JSON grades Originality and Flexibility clearly in under 900ms once the buzzer stops.',
-      },
-    ],
-  },
-  {
     id: 'zepto-empty-cart',
-    index: '03',
+    index: '02',
     title: 'Zepto Empty Cart',
     subtitle: 'Quick Commerce Zero-State Redesign',
     category: 'Product Case Study',
@@ -215,6 +167,55 @@ export const CASE_STUDIES: CaseStudy[] = [
         label: 'After (Recognition)',
         headline: 'Time-Aware One-Tap Basket Recovery',
         note: 'Brings breakfast essentials and recent repeat staples directly into the cart screen.',
+      },
+    ],
+  },
+  {
+    id: 'diverge-ai',
+    index: '03',
+    title: 'Diverge AI',
+    subtitle: 'Lateral Thinking & Creative Problem-Solving Trainer',
+    category: 'AI Product',
+    affiliation: 'Independent Build',
+    role: 'Product Designer & Builder',
+    year: '2026',
+    impact: '<5s onboarding · <900ms Gemini JSON scoring',
+    shortLine: 'A lateral brain trainer testing your creative problem-solving.',
+    problemShort: 'Brain apps only check memory; mid-sprint AI critique kills divergent flow.',
+    tradeoffShort: 'Deferred AI scoring until the buzzer so raw ideas stay uncensored.',
+    image: '/images/Diverge%20Cover.png',
+    imageAlt: 'Diverge AI brain trainer screen showing sprint duration selector and Ceramic Coffee Mug prompt',
+    liveUrl: 'https://diverge-ai-psi.vercel.app/',
+    liveLabel: 'diverge-ai-psi.vercel.app',
+    summary:
+      'A lateral brain trainer testing your creative problem-solving through fast sprints graded transparently by Gemini 2.5.',
+    context:
+      'Brain-training apps mostly test short-term recall because judging unexpected, lateral thinking always required human evaluators.',
+    problem:
+      'Showing live AI commentary while someone brainstorms makes them edit themselves mid-thought. How do you score Fluency, Flexibility, and Originality without breaking flow?',
+    approach:
+      'Cleared everything before the prompt — zero login gate, a quiet inline countdown, and Enter-to-log idea chips — holding Gemini 2.5’s structured rubric until the sprint finishes.',
+    decisions: [
+      'Kept AI feedback muted during the sprint so wild, half-formed ideas stay uncensored.',
+      'Replaced opaque point scores with crisp Utilitarian vs. Lateral badges after completion.',
+      'Locked Gemini 2.5 Flash to strict native JSON at temperature 0.2 responding under 900ms.',
+    ],
+    outcomes: [
+      'Landing to active sprint in under 5 seconds with zero sign-up friction',
+      'Deterministic native JSON scorecard with zero markdown formatting drift',
+      'One-click session export in .TXT, .JSON, and shareable summary cards',
+    ],
+    tags: ['AI Product', 'Gemini 2.5', 'Next.js', 'Product Architecture'],
+    uxStates: [
+      {
+        label: 'Sprint Flow',
+        headline: 'Five Seconds From Landing to First Idea',
+        note: 'No login wall — pick a time limit, press Enter on each idea, and stay locked inside creative momentum.',
+      },
+      {
+        label: 'AI Scorecard',
+        headline: 'Utilitarian vs. Lateral Breakdown',
+        note: 'Strict Gemini 2.5 JSON grades Originality and Flexibility clearly in under 900ms once the buzzer stops.',
       },
     ],
   },
@@ -267,63 +268,16 @@ export const CASE_STUDIES: CaseStudy[] = [
     ],
   },
   {
-    id: 'grow-up',
-    index: '05',
-    title: 'Grow Up',
-    subtitle: 'Money Management & Financial Literacy App',
-    category: 'FinTech Mobile',
-    affiliation: 'Behance Case Study',
-    role: 'Product Designer',
-    year: '2024',
-    impact: 'Budgeting & tracking · Support & learning',
-    shortLine: 'All-in-one finance app for budgeting, expense tracking, guided support, and learning.',
-    problemShort: 'Budgeting apps felt cold while personalized support and learning lived elsewhere.',
-    tradeoffShort: 'Unified budgeting, tracking, guided support, and learning across 4 clear tabs.',
-    image: '/images/Grow%20up%20cover.png',
-    imageAlt: 'Grow Up dark mode fintech mobile screens on stepped obsidian pedestals',
-    caseStudyUrl: 'https://www.behance.net/gallery/190789113/Grow-Up-UXUI-Case-Study',
-    caseStudyLabel: 'View Case Study',
-    summary:
-      'Bringing budgeting, expense tracking, personalized guidance, and educational resources together in one calm mobile experience.',
-    context:
-      'First-time earners often abandon rigid expense trackers because budgeting feels overwhelming without guidance or accessible learning in context.',
-    problem:
-      'Combining daily budgeting and expense tracking with personalized support and practical financial resources without cluttering everyday screens.',
-    approach:
-      'Organized core money tasks around four intuitive pillars — budgeting, live expense tracking, guided support, and bite-sized educational resources.',
-    decisions: [
-      'Surfaced live budget health and spend tracking right upfront with one-tap daily actions.',
-      'Integrated personalized guidance alongside concise educational resources inside the same flow.',
-    ],
-    outcomes: [
-      'Full four-tab mobile information architecture, component system, and interactive flows',
-      'Published end to end as a complete FinTech product case study on Behance',
-    ],
-    tags: ['FinTech Product', 'Mobile IA', 'Dark System', 'Prototyping'],
-    uxStates: [
-      {
-        label: 'Daily Utility',
-        headline: 'Thumb-Zone Balance & One-Tap Actions',
-        note: 'Keeps Transfer, Receive, and QR instant right below balance with scannable spend rows.',
-      },
-      {
-        label: 'Micro-Learning',
-        headline: 'Four-Minute Practical Finance Lessons',
-        note: 'Places saving habits and emergency-fund frameworks right next to active financial goals.',
-      },
-    ],
-  },
-  {
     id: 'aura',
-    index: '06',
+    index: '05',
     title: 'Aura Residences',
-    subtitle: 'Architectural Hospitality & Booking Console',
+    subtitle: 'Luxury Villa Booking Experience · Built with Antigravity',
     category: 'Interactive Web',
-    affiliation: 'Interactive Build',
+    affiliation: 'Built with Antigravity',
     role: 'Product Designer & Frontend',
     year: '2026',
     impact: 'Live rate estimator · Scroll-driven arrival',
-    shortLine: 'Balancing atmospheric villa storytelling with upfront nightly and fee math.',
+    shortLine: 'Luxury villa booking experience, built with Antigravity.',
     problemShort: 'Travel marketplaces strip atmosphere and hide fees until checkout.',
     tradeoffShort: 'Paired quiet arrival pacing with an inline 12% privileges fee breakdown.',
     image: '/images/Aura%20cover.png',
@@ -331,7 +285,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     liveUrl: 'https://project-auraa.netlify.app/',
     liveLabel: 'project-auraa.netlify.app',
     summary:
-      'An architectural stay console balancing quiet nocturnal storytelling with zero-surprise stay pricing.',
+      'Luxury villa booking experience built with Antigravity, balancing nocturnal storytelling with zero-surprise stay pricing.',
     context:
       'Booking platforms flatten architectural homes into identical comparison cards — and ambush guests with hidden resort taxes on the final payment step.',
     problem:
@@ -346,7 +300,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       'Designed and deployed as a live interactive showcase on Netlify',
       'Honest upfront stay math with zero last-screen fee surprises',
     ],
-    tags: ['Scrollytelling', 'Hospitality Product', 'Visual Craft', 'Frontend'],
+    tags: ['Scrollytelling', 'Hospitality Product', 'Antigravity', 'Frontend'],
     uxStates: [
       {
         label: 'Atmosphere',

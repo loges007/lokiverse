@@ -488,7 +488,7 @@ export function SanctuaryHUD({
               <div className="pointer-events-none max-w-2xl space-y-3 text-[#f8f5ee] sm:space-y-3.5">
                 <div className="space-y-1.5">
                   <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-[#f2ede3] sm:gap-2.5 sm:tracking-[0.15em]">
-                    <span className="tabular-figs shrink-0 text-[#ffd28a]">07</span>
+                    <span className="tabular-figs shrink-0 text-[#ffd28a]">{activeStop.num}</span>
                     <span className="h-px w-3.5 shrink-0 bg-[#ffd28a]/55" aria-hidden="true" />
                     <span className="truncate">
                       {PROFILE.experience} · {PROFILE.focusCategories}
@@ -536,7 +536,7 @@ export function SanctuaryHUD({
               <div className="pointer-events-none max-w-lg space-y-3 text-[#f8f5ee] sm:space-y-3.5">
                 <div className="space-y-1.5">
                   <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-[#f2ede3] sm:gap-2.5 sm:tracking-[0.15em]">
-                    <span className="tabular-figs shrink-0 text-[#ffd28a]">08</span>
+                    <span className="tabular-figs shrink-0 text-[#ffd28a]">{activeStop.num}</span>
                     <span className="h-px w-3.5 shrink-0 bg-[#ffd28a]/55" aria-hidden="true" />
                     <span className="truncate">{PROFILE.availability}</span>
                   </p>
@@ -583,6 +583,15 @@ export function SanctuaryHUD({
                   >
                     Socials
                   </button>
+                  <a
+                    href={PROFILE.behance}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-11 items-center gap-1 text-[#ffd28a] underline decoration-[#ffd28a]/50 underline-offset-[5px] transition-colors hover:text-[#f8f5ee] hover:decoration-[#f8f5ee] sm:min-h-10"
+                  >
+                    <span>More on Behance</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
                   <button
                     type="button"
                     aria-label="Previous stop"
