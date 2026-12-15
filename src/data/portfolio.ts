@@ -45,7 +45,7 @@ export const PROFILE = {
   brand: 'LOGESWAR S',
   role: 'Product Designer',
   experience: '2+ Years Experience',
-  focusCategories: 'SaaS & B2C Products',
+  focusCategories: 'B2B & B2C Products',
   currentCompany: 'Cloudrevel Innovations',
   headline: 'Complex flows, made effortless.',
   statement:
